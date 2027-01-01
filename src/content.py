@@ -9,7 +9,7 @@ FIRMS = {  # kind, short note, sources, judgement call index
  "Infosys": ("IT services, India", "Filed in whole percentages, so small moves stay hidden.", ["infyH1"], None),
  "Grid Dynamics": ("Software engineering, US", "Share of hourly plus fixed-fee revenue.", ["gdyn25","gdynQ3"], None),
  "Wipro": ("IT services, India", "Fixed price and volume work share one line. Capco, bought in 2021, is a consulting firm.", ["wit26","capco"], 3),
- "Coforge": ("IT services, India", "The latest quarter includes Encora, added from 1 May 2026. Choose Last full year to leave it out.", ["cof27","encora"], 3),
+ "Coforge": ("IT services, India", "The September 2026 quarter includes Encora, added from 1 May 2026. The full-year view leaves it out.", ["cof27","encora"], 3),
 }
 COG = [  # who, when, parts, tap-for-detail, grade, sources
  ("The CEO","18 May 2026",[["fixed",50],["outcome",10],["unstated",40]],"He said the mix is 50% fixed price and 10% outcome-based. He did not say what the total is, so it may not be revenue.","B",["ctshJPM"]),

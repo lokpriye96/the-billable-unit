@@ -9,8 +9,9 @@ with sync_playwright() as p:
     for name,w,h,dark in [("d",1280,900,0),("m",375,800,0),("k",1280,900,1)]:
         pg=b.new_page(viewport={"width":w,"height":h},color_scheme="dark" if dark else "light"); errs=[]
         pg.on("pageerror",lambda e:errs.append(str(e))); pg.on("console",lambda m:errs.append(m.text) if m.type=="error" and "ERR_" not in m.text else None)
-        pg.goto(U); pg.wait_for_timeout(250); shot(pg,name+"0"); pg.click('.gbtns [data-n="6"]'); pg.wait_for_timeout(2600)
-        pg.click('#lanes [data-f="EPAM"]'); pg.mouse.move(2,2)
+        pg.goto(U); pg.wait_for_timeout(250); shot(pg,name+"0"); pg.click('.gbtns [data-n="6"]'); pg.wait_for_timeout(2900)
+        for f in ("EPAM","LTM","Coforge"): pg.click(f'#mtr [data-f="{f}"]'); pg.wait_for_timeout(80); pg.screenshot(path=O/f"{name}_rec_{f}.png"); pg.click("#dX")
+        assert pg.evaluate("[...document.querySelectorAll('#mtr .gc')].map(e=>e.dataset.f).join()").startswith("Mphasis,Globant,EPAM"); pg.mouse.move(2,2)
         for t in ["verdict","said","meter","ground"]:
             pg.click("#t-"+t); pg.wait_for_timeout(200)
             if t=="meter":
@@ -23,7 +24,7 @@ with sync_playwright() as p:
                 pg.click("#tbB")
             pg.evaluate("document.querySelector('#tip').style.opacity=0"); shot(pg,f"{name}_{t}")
             o=pg.evaluate("document.documentElement.scrollWidth-innerWidth"); H=pg.evaluate("document.body.scrollHeight"); W=pg.evaluate("id=>document.getElementById(id).innerText.split(/\\s+/).length",t); print(name,t,"overflow",o,"height",H,"words",W); bad+=[(name,t)] if o>0 else []
-        pg.click("#t-verdict"); pg.click('#sbH [data-k="r"]'); pg.click('#sbH [data-k="gm"]'); pg.click('#segV [data-v="change"]'); pg.click('#segP [data-v="full"]'); pg.fill("#cut","5"); print(name,"full year, cut 5:",[pg.inner_text(f"#lanes .lane:nth-child({i}) .n b") for i in (1,2,3)]); pg.click('#ctl [data-y="5"]'); pg.fill("#r-cut","40"); pg.click("#replay"); pg.wait_for_timeout(3000); shot(pg,name+"_v2")
+        pg.click("#t-verdict"); pg.click('#sbH [data-k="r"]'); pg.click('#sbH [data-k="gm"]'); pg.click('#segP [data-v="full"]'); pg.fill("#cut","5"); print(name,"full year, cut 5:",[pg.inner_text(f"#lanes .lane:nth-child({i}) .n b") for i in (1,2,3)]); pg.click('#ctl [data-y="5"]'); pg.fill("#r-cut","40"); pg.click("#replay"); pg.wait_for_timeout(3000); shot(pg,name+"_v2")
         for s in ["#sbR .sr","#two .chip","#sbW","#sv [data-i=\"1\"]","#sv [data-i=\"4\"]","#bMeth"]: pg.locator(s).first.click(); pg.click("#dX")
         pg.click("#t-said"); pg.click('#pf [data-s="Open"]'); pg.click("#prom .cl"); pg.wait_for_timeout(100); pg.screenshot(path=O/f"{name}_dlg.png"); pg.click("#dX"); pg.click("#docs .doc"); pg.click("#dX"); pg.click("#t-meter"); pg.wait_for_timeout(150); pg.click("#pPast [data-i=\"1\"]"); pg.click("#dX"); pg.click("#pPast [data-i=\"cap\"]"); pg.click("#dX"); pg.click("#pastB"); pg.click("#dX"); print(name,"errors",errs); bad+=errs
     b.close(); sys.exit(1 if bad else 0)
