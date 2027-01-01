@@ -49,7 +49,7 @@ CHECKS = [  # key, question, options, why, sources
  ("risk","Does the fee fall if the result is missed?",["Yes","No"],"Put only part of the fee at risk. One source suggests 10% to 30%; full risk on a short job scares good vendors away.",["fut","off"]),
  ("judge","Who confirms the result?",["Client or third party","Vendor"],"A vendor should not mark its own work.",["hfs","off"]),
  ("base","Was the starting point measured first?",["Yes","No"],"Without it, nobody can prove what changed.",["hfs","off","nrp"]),
- ("dep","Are the client's duties written down?",["Yes","No"],"Late data or approvals can sink a fair deal.",["meh","fut","off"]),
+ ("dep","Are the client's duties written down?",["Yes","No"],"Late data or approvals can sink a fair deal.",["fut","off"]),
  ("exit","Is there a review or exit point?",["Yes","No"],"Agree at the start what happens after repeated misses.",["hfs","off"]),
 ]
 CALLS = [  # tab, question, options, index of the call, headline, why, what would change it, chart

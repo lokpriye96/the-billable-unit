@@ -66,7 +66,7 @@ S = {  # id: (title, url)
  "globQ3": ("Globant Q3 2026 results, Form 6-K", "https://www.sec.gov/Archives/edgar/data/0001557860/000110465926130143/tm2630201d1_ex99-1.htm"),
  "epamK": ("EPAM Form 10-K, 2022", "https://www.sec.gov/Archives/edgar/data/1352010/000135201023000013/epam-20221231.htm"),
  "epam20": ("EPAM Form 10-K, 2020", "https://www.sec.gov/Archives/edgar/data/1352010/000135201021000010/Financial_Report.xlsx"),
- "gut": ("Globant buys a majority of GUT, 28 Nov 2023", "https://finance.yahoo.com/news/globant-shakes-creative-tech-industries-125100466.html"),
+ "gut": ("Globant buys a majority of GUT, 28 Nov 2023", "https://www.globant.com/news/globant-shakes-creative-and-tech-industries-acquiring-gut-cannes-lions-2023s-independent"),
  "iteris": ("Globant buys Iteris, 28 Dec 2023", "https://www.globant.com/news/globant-acquires-brazilian-consultancy-iteris"),
  "epam24": ("EPAM Form 10-K, 2024", "https://www.sec.gov/Archives/edgar/data/1352010/000135201025000007/epam-20241231.htm"),
  "epam23": ("EPAM Form 10-K, 2023", "https://www.sec.gov/Archives/edgar/data/1352010/000135201024000008/epam-20231231.htm"),
@@ -121,7 +121,6 @@ S = {  # id: (title, url)
  "gem": ("Google Gemini API pricing page", "https://aistudio.google.com/docs/pricing"),
  "hfs": ("HFS Research, 17 Dec 2026: define the outcome", "https://www.hfsresearch.com/research/outcome-ai-pricing-define/"),
  "nrp": ("North Ridge Partners: how outsourcing is priced", "https://www.northridgepartners.com/content-news/ai-is-changing-the-way-outsourcing-is-bought-sold-and-priced"),
- "meh": ("Arvind Mehrotra, practitioner post on outcome contracts", "https://www.linkedin.com/in/arvindmehrotra/"),
  "fut": ("Future Processing: structuring an IT contract", "https://www.future-processing.com/blog/performance-based-contracting-how-to-structure-an-it-contract/"),
 }
 # firm, label, x (year position), numerator, denominator, share (only if no amounts), grade, source
@@ -199,7 +198,7 @@ def kind(u):
     has=lambda *a: any(x in u for x in a)
     if has("stockanalysis","fool.com","gurufocus","marketscreener"): return "Call transcript"
     if has("yahoo.com/technology"): return "News wire"
-    if has("dqindia","hfsresearch","northridge","linkedin","future-processing","offshore.dev","lunon","barodaetrade","open.cx"): return "Research or third party"
+    if has("dqindia","hfsresearch","northridge","future-processing","offshore.dev","lunon","barodaetrade","open.cx"): return "Research or third party"
     if has("sec.gov","nseindia","bseindia","sec-filings"): return "Filing"
     return "Company document"
 w("sources.csv",["id","title","url","kind"],[[k,*v,kind(v[1])] for k,v in S.items()])
