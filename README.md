@@ -12,12 +12,12 @@ Independent research on public data by Utkarsh Saxena. Ten IT services firms, 20
 
 | # | Finding | Evidence |
 |---|---|---|
-| 1 | **There is no market-wide move.** Since 2022, the share of revenue at a fixed price rose by 4 points or more at five of the ten, fell at two, and changed little at three. Four more firms give the same answer: of fourteen, six rose, five changed little, three fell. | `data/contract_mix.csv`, `data/more_firms.csv` |
+| 1 | **There is no market-wide move.** Since 2022, the share of revenue at a fixed price went up by 4 points or more at five of the ten, went down at two, and stayed about the same at three. Four more firms give the same answer: of fourteen, six went up, five stayed about the same, three went down. | `data/contract_mix.csv`, `data/more_firms.csv` |
 | 2 | **Only two of the five moves have no simpler reason.** Cognizant was already climbing, LTM's rise is maintenance work, and Globant had just bought two companies. That leaves EPAM in 2024 and Mphasis in the year to March 2026. | The page, *So is it AI?* |
-| 3 | **More fixed price has not meant more growth or margin.** Ranked by pricing move, the firms show no link with revenue growth (−0.15) or with gross margin (−0.03). Of the ten, the fastest grower and the slowest both moved away from fixed price. | `data/revenue.csv`, `data/gross_margin.csv` |
+| 3 | **Moving to fixed price brought no clear gain in growth or margin.** Ranked by pricing move, the firms show no link with revenue growth (−0.15) or with gross margin (−0.03). Of the ten, the fastest grower and the slowest both moved away from fixed price. | `data/revenue.csv`, `data/gross_margin.csv` |
 | 4 | **Vendors show no sign of keeping the saving yet.** Gross margin fell at seven of the nine IT firms where it can be measured. | `data/gross_margin.csv` |
 | 5 | **The one outcome-pricing record I found stayed small.** WNS, an outsourcer, published its outcome-based share: 1.4% of revenue at the peak in fiscal 2012 (1.7% without repair payments), 0.3% in fiscal 2017. In fiscal 2018 it moved the line into "Others". | `data/near_outcome.csv` |
-| 6 | **Pay per unit, one step below an outcome, has lost share.** From 16.0% to 8.4% of revenue at Mphasis and from 10.0% to 9.2% at Cognizant, the two of the ten that file it separately. | `data/near_outcome.csv` |
+| 6 | **Paying per finished item, one step below an outcome, also has a smaller share now.** From 16.0% to 8.4% of revenue at Mphasis and from 10.0% to 9.2% at Cognizant, the two of the ten that file it separately. | `data/near_outcome.csv` |
 
 **So what:** do not judge a vendor's AI pricing by its fixed-price share. Ask what the price counts, whether the fee falls if the result is missed, and who confirms the result.
 
