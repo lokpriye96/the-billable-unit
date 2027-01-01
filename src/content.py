@@ -44,7 +44,7 @@ TAGS = [  # name, label on the tag, price, step, catch, grade, sources
  ("Zendesk AI agents","per resolution","$1.50",4,"Since 18 May 2026 a second AI check must confirm the request was solved. $2.00 without a commitment.","C",["zen","zenP"]),
  ("Salesforce Agentforce","per action","$0.10",3,"The same page also sells $2 a conversation and $5 a user.","B",["sf"]),
 ]
-APART = ("Maximus","The share of its revenue paid this way: mostly calls, assessments and enrolments. Some job-placement contracts do pay on results. It is a contractor's revenue, not the price of an AI product, so it is kept apart from the five.","A",["mms"])
+APART = ("Maximus","Maximus defines this as payment based on metrics, such as the number of calls, assessments and enrolments, or on reaching a milestone. Its employment contracts typically have outcome-based payments, tied to people finding lasting work. I found no figure that separates the two. It is a contractor's revenue, not the price of an AI product, so it is kept apart from the five.","A",["mms"])
 READY = [(68,"expect to sign an AI contract within 12 months that is priced on outcomes, usage or shared risk"),(19,"have redesigned how they buy"),(13,"have one company-wide way to judge AI proposals")]
 CHECKS = [  # key, question, options, why, sources
  ("counts","What does the meter count?",["Hours","Usage","Finished units","Client's own result"],"Only the last one is an outcome. The rest are fair prices, but for something else.",[]),
