@@ -4,7 +4,7 @@ from playwright.sync_api import sync_playwright
 R=pathlib.Path(__file__).resolve().parents[1]; U="file://"+str(R/"docs/index.html"); O=R/"shots"; O.mkdir(exist_ok=True)
 def shot(pg,n):
     pg.evaluate("document.querySelector('nav').style.position='static'"); pg.screenshot(path=O/f"{n}.png",full_page=True); pg.evaluate("document.querySelector('nav').style.position=''")
-CLASH="""()=>['#pGr','#pGm'].flatMap(i=>{const b=[...document.querySelectorAll(i+' [data-f]')].flatMap(g=>{const t=g.querySelector('text').getBoundingClientRect(),c=g.querySelectorAll('circle')[1].getBoundingClientRect();return[[g.dataset.f,'name',t],[g.dataset.f,'dot',c]]}),o=[];b.forEach((a,n)=>b.slice(n+1).forEach(c=>{if(a[0]!==c[0]&&a[2].left<c[2].right-1&&c[2].left<a[2].right-1&&a[2].top+3<c[2].bottom-3&&c[2].top+3<a[2].bottom-3)o.push(i+' '+a[0]+' '+a[1]+' / '+c[0]+' '+c[1])}));return o})"""
+CLASH="""()=>['#pGr','#pGm'].flatMap(i=>{const b=[...document.querySelectorAll(i+' [data-f]')].flatMap(g=>{const t=g.querySelector('text').getBoundingClientRect(),c=g.querySelectorAll('circle')[1].getBoundingClientRect();return[[g.dataset.f,'name',t],[g.dataset.f,'dot',c]]}).concat([...document.querySelectorAll(i+' svg text')].filter(e=>!e.closest('[data-f]')).map(e=>[e.textContent,'axis text',e.getBoundingClientRect()])),o=[];b.forEach((a,n)=>b.slice(n+1).forEach(c=>{if(a[0]!==c[0]&&a[2].left<c[2].right-1&&c[2].left<a[2].right-1&&a[2].top+3<c[2].bottom-3&&c[2].top+3<a[2].bottom-3)o.push(i+' '+a[0]+' '+a[1]+' / '+c[0]+' '+c[1])}));return o})"""
 with sync_playwright() as p:
     b=p.chromium.launch(executable_path="/usr/bin/google-chrome",args=["--no-sandbox"]); bad=[]
     for name,w,h,dark in [("d",1280,900,0),("m",375,800,0),("k",1280,900,1)]:
@@ -30,5 +30,8 @@ with sync_playwright() as p:
         for s in ["#pGr [data-f=EPAM]","#pGm [data-f=Endava]","#two .chip","#sbW","#simW","#mo [data-i=\"1\"]","#sv [data-i=\"1\"]","#sv [data-i=\"4\"]","#bMeth"]: pg.locator(s).first.click(); pg.click("#dX")
         pg.click("#t-said"); pg.click("#bpoL"); pg.wait_for_timeout(100); assert pg.locator("#bpoP circle").count()==13; pg.click("#dX"); pg.click("#bpoC"); pg.click("#dX"); pg.click('#cog [data-i="2"]'); pg.click("#dX"); pg.click('#pf [data-s="Open"]'); pg.click("#prom .cl"); pg.wait_for_timeout(100); pg.screenshot(path=O/f"{name}_dlg.png"); pg.click("#dX"); pg.click("#docs .doc"); pg.click("#dX"); pg.click("#t-meter"); pg.wait_for_timeout(150); pg.click("#pPast [data-i=\"1\"]"); pg.click("#dX"); pg.click("#pPast [data-i=\"cap\"]"); pg.click("#dX"); pg.click("#pastB"); pg.click("#dX"); pg.focus("#pPast [data-i=\"1\"]"); pg.keyboard.press("Enter"); assert pg.inner_text("dialog[open] h2")=="WNS, fiscal 2012"; pg.keyboard.press("Escape"); print(name,"errors",errs); bad+=errs
     for w in (1280,1024,768,414,375,320):   # firm names and dots never sit on each other
-        pg=b.new_page(viewport={"width":w,"height":800}); pg.goto(U); pg.wait_for_timeout(300); c=pg.evaluate(CLASH); print(w,"labels that collide:",c); bad+=c; pg.close()
+        for font in ("",'"DejaVu Sans",Verdana'):   # the usual font, then a much wider one
+            pg=b.new_page(viewport={"width":w,"height":800}); pg.goto(U)
+            if font: pg.add_style_tag(content="body,body *{font-family:"+font+"!important}")
+            pg.wait_for_timeout(300); c=pg.evaluate(CLASH); print(w,"wide font," if font else "usual font,","labels that collide:",c); bad+=c; pg.close()
     b.close(); sys.exit(1 if bad else 0)
