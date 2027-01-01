@@ -12,12 +12,12 @@ Independent research on public data by Utkarsh Saxena. Ten IT services firms, 20
 
 | # | Finding | Evidence |
 |---|---|---|
-| 1 | **There is no market-wide move.** Since 2022, work at a fixed price rose by 4 points or more at five of the ten, fell at two, and changed little at three. | `data/contract_mix.csv` |
+| 1 | **There is no market-wide move.** Since 2022, the share of revenue at a fixed price rose by 4 points or more at five of the ten, fell at two, and changed little at three. Four more firms give the same answer: of fourteen, six rose, five changed little, three fell. | `data/contract_mix.csv`, `data/more_firms.csv` |
 | 2 | **Only two of the five moves have no simpler reason.** Cognizant was already climbing, LTM's rise is maintenance work, and Globant had just bought two companies. That leaves EPAM in 2024 and Mphasis in the year to March 2026. | The page, *So is it AI?* |
-| 3 | **More fixed price bought neither growth nor margin.** Ranked by pricing move, the firms show no link with revenue growth (−0.15) or with gross margin (−0.03). The fastest grower and the slowest both moved away from fixed price. | `data/revenue.csv`, `data/gross_margin.csv` |
+| 3 | **More fixed price has not meant more growth or margin.** Ranked by pricing move, the firms show no link with revenue growth (−0.15) or with gross margin (−0.03). Of the ten, the fastest grower and the slowest both moved away from fixed price. | `data/revenue.csv`, `data/gross_margin.csv` |
 | 4 | **Vendors show no sign of keeping the saving yet.** Gross margin fell at seven of the nine IT firms where it can be measured. | `data/gross_margin.csv` |
-| 5 | **Outcome pricing has been filed before, and it stayed small.** WNS, an outsourcer, published its outcome-based share: 1.4% of revenue at the peak in fiscal 2012, 0.3% in fiscal 2017. In fiscal 2018 it moved the line into "Others". | `data/near_outcome.csv` |
-| 6 | **Pay per unit, one step below an outcome, is shrinking.** From 16.0% to 8.4% of revenue at Mphasis and from 10.0% to 9.2% at Cognizant, the two IT firms that file it separately. | `data/near_outcome.csv` |
+| 5 | **The one outcome-pricing record I found stayed small.** WNS, an outsourcer, published its outcome-based share: 1.4% of revenue at the peak in fiscal 2012 (1.7% without repair payments), 0.3% in fiscal 2017. In fiscal 2018 it moved the line into "Others". | `data/near_outcome.csv` |
+| 6 | **Pay per unit, one step below an outcome, has lost share.** From 16.0% to 8.4% of revenue at Mphasis and from 10.0% to 9.2% at Cognizant, the two of the ten that file it separately. | `data/near_outcome.csv` |
 
 **So what:** do not judge a vendor's AI pricing by its fixed-price share. Ask what the price counts, whether the fee falls if the result is missed, and who confirms the result.
 
@@ -37,13 +37,17 @@ Independent research on public data by Utkarsh Saxena. Ten IT services firms, 20
 - **Starting point.** The last reporting year before ChatGPT could matter: calendar 2022, or the year to March or June 2022. Coforge uses its December 2021 quarter.
 - **Dates.** Every company claim carries the exact date it was made and was re-checked at source on 1 January 2027.
 
+- **Why these ten.** They publish how clients pay, with a 2022 starting point and a later full year. TCS, Accenture, HCLTech and Capgemini do not. Birlasoft, Happiest Minds, KPIT and LTTS were added afterwards as a test of the choice.
+
 ## Limits
 
 - A rise in fixed price does not prove AI caused it, and fixed price is not outcome pricing.
 - Ten firms are not the whole market and can hide a weak link. Leaving out any one firm keeps the growth score between −0.43 and 0.17.
-- Labels differ between firms, so levels are not compared. LTM's line is everything not billed by the hour; its purely fixed-price work fell from 13.7% to 7.4% of revenue.
+- Labels differ between firms, so levels are not compared. LTM's line is everything not billed by the hour; its purely fixed-price work fell from 13.7% to 7.4% of revenue. Counted that way the ten read four up, three little changed, three down.
 - The 4-point cut-off is a choice. At 5 points on full-year figures the split is four up, two down, four little changed.
 - Growth is as reported and includes companies bought. Wages, currency and acquisitions also move margins.
+- McKinsey says about a quarter of its fees depend on results. It is private and no accounts were found that show the split, so the claim is shown but not counted.
+- Revenue moves later than new contracts, so a shift in new deals may not show yet.
 - WNS is one outsourcer before today's AI. Its record is a warning, not a forecast.
 - No interviews were held for this version.
 - **Tested and dropped:** five large firms seem to be meeting near half fixed price. Measured the same way, most of that pattern disappears.

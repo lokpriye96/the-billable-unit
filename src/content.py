@@ -5,7 +5,7 @@ FIRMS = {  # kind, short note, sources, judgement call index
  "EPAM": ("Software engineering, US", "Fixed price as filed.", ["epam25","epamQ3"], 1),
  "Cognizant": ("IT services, US", "Fixed price only. Per-transaction work is a separate line.", ["ctshQ3"], 0),
  "LTM": ("IT services, India", "The line is everything not billed by the hour, maintenance included.", ["ltm23","ltm26"], None),
- "Endava": ("Software engineering, UK", "The line stops at June 2025.", ["dava25","davaR"], 4),
+ "Endava": ("Software engineering, UK", "The line stops at June 2025. Endava will restate later quarters and says the year to June 2025 is not affected.", ["dava25","davaR"], 4),
  "Infosys": ("IT services, India", "Filed in whole percentages, so small moves stay hidden.", ["infyH1"], None),
  "Grid Dynamics": ("Software engineering, US", "Share of hourly plus fixed-fee revenue.", ["gdyn25","gdynQ3"], None),
  "Wipro": ("IT services, India", "Fixed price and volume work share one line. Capco, bought in 2021, is a consulting firm.", ["wit26","capco"], 3),

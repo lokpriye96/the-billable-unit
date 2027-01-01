@@ -29,14 +29,21 @@ t([round(s("Wipro",p),1) for p in("FY2021","FY2022")]==[61.7,57.9] and [round(s(
 t([round(s("Mphasis",p),1) for p in("FY2025","FY2026")]==[31.9,44.3],"Mphasis"); t(round(s("WNS (billed by headcount)","FY2018"),1)==62.5,"WNS"); t(round(100*106.6/130)==82,"Globant progress"); t(round(100*2983.6/5230.8)==57,"Maximus")
 S=8*.7*.25; t(round(3*S+2*S*.4,1)==5.3 and round(2*S*.6,1)==1.7 and round(5*(8*.25),1)==10 and round(5*(S-2),1)==-3 and round(100*(3*S+.8*S)/(5*S))==76,"simulator")
 k=[x[2] for x in D["src"].values()]; t(round(100*sum(x in("Filing","Company document") for x in k)/len(k))>=80,"source mix")
-t(len(D["cog"])-1+len(D["claims"])+1+1+len(D["tags"])+1==18,"18 re-checked items: 3 Cognizant, 6 claims, Capgemini, Accenture, 6 tags, 1 survey")
+t(len(D["cog"])-1+len(D["claims"])+1+1+len(D["tags"])+1+1==19,"19 re-checked items: 3 Cognizant, 6 claims, Capgemini, Accenture, McKinsey, 6 tags, 1 survey")
+full=[D["firms"][f]["dFull"] for f in D["firms"]]+[m["d"] for m in D["more"]]; t(len(full)==14 and [sum(x>=4 for x in full),sum(-4<x<4 for x in full),sum(x<=-4 for x in full)]==[6,5,3],"fourteen firms")
+for m in D["more"]: t(abs(m["d"]-(m["b"]-m["a"]))<.051 and abs(100*((m["rb"]/m["ra"])**.25-1)-m["r"])<.051 and len(m["src"])==2,"more "+m["f"])
+t(max(D["more"],key=lambda m:m["r"])["f"]=="KPIT" and D["more"][0]["r"]>21.2,"KPIT fastest of fourteen")
+def rk(v): s=sorted(v); return [s.index(x)+1 for x in v]
+def rho(a,b):
+    a,b=rk(a),rk(b); m=(len(a)+1)/2; return sum((x-m)*(y-m) for x,y in zip(a,b))/sum((x-m)**2 for x in a)
+t(round(rho(full,[next(g["r"] if "r" in g else g["g"] for g in D["gr"] if g["f"]==f) for f in D["firms"]]+[m["r"] for m in D["more"]]),2)==.13,"growth score, fourteen firms")
 for c in D["claims"]: t(re.fullmatch(r"\d{1,2} \w{3} 20\d\d",c["d"]),"exact date: "+c["f"])
 def ids(o):
     if isinstance(o,dict): o=list(o.values())
     if isinstance(o,list):
         for x in o: yield from ids(x)
     elif isinstance(o,str): yield o
-used={x for n in("rows","firms","gm","gr","near","cog","claims","shown","tags","checks","calls") for x in ids(D[n])}; t({i for i in D["src"] if i not in used}<={"lunon","wnsDeal","g25","g26","g26c3","wns18","wns20","wns21","wns22","wns25","wns12","wns15","wns17","hfs","hcl19","hcl21b","cra"},"unused sources")
+used={x for n in("rows","firms","gm","gr","near","more","cog","claims","shown","tags","checks","calls") for x in ids(D[n])}; t({i for i in D["src"] if i not in used}<={"lunon","wnsDeal","g25","g26","g26c3","wns18","wns20","wns21","wns22","wns25","wns12","wns15","wns17","hfs","hcl19","hcl21b","cra","mck","cigniti"},"unused sources")
 text=re.sub(r"<script.*?</script>|<style.*?</style>","",h,flags=re.S).lower(); j=json.dumps(D).lower()
 import os
 words=["layoff","lorem","outcome-driven"]+(open(os.environ["PRIVATE_WORDS"]).read().split() if os.environ.get("PRIVATE_WORDS") else [])  # names that must never reach the page
@@ -53,6 +60,6 @@ with sync_playwright() as p:
             for i in range(6): pg.click(f'#cs [data-i="{i}"]'); pg.click('#case [data-v="0"]'); T[x]+=pg.evaluate("document.getElementById('ground').textContent.replace(document.getElementById('tbox').textContent,'')")
         else: T[x]=pg.evaluate("id=>document.getElementById(id).innerText",x)
     b.close()
-for f in("73.5%","under 45%","8.9%","49.3%","$106.6M","44.3%","32.4%","$0.99","$1.50","$0.09","57%","8 of 12","15.7%","61.7%","−8.2","non-linear","Encora","Maximus","Zendesk","TCS","CI&T, 11","11 Aug","19 Nov","Capgemini","expect to sign","1.4%","fastest grower","16.0"):
+for f in("73.5%","under 45%","8.9%","49.3%","$106.6M","44.3%","32.4%","$0.99","$1.50","$0.09","57%","8 of 12","15.7%","61.7%","−8.2","non-linear","Encora","Maximus","Zendesk","TCS","CI&T, 11","11 Aug","19 Nov","Capgemini","expect to sign","1.4%","McKinsey","KPIT","fastest grower","16.0"):
     n=[x for x in T if f in T[x]]; t(len(n)<=1,(f,n))
 print(ok,"checks passed;",len(D["rows"]),"shares,",len(D["src"]),"sources; words per tab",{x:len(T[x].split()) for x in("verdict","said","meter")})

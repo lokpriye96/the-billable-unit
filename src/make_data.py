@@ -11,6 +11,15 @@ S = {  # id: (title, url)
  "witR26": ("Wipro results, year to March 2026, Form 6-K", "https://www.sec.gov/Archives/edgar/data/1123799/000119312526161792/d92697dex991.htm"),
  "infyR22": ("Infosys US dollar accounts, year to March 2022", "https://www.infosys.com/investors/reports-filings/quarterly-results/2021-2022/q4/documents/ifrs-usd-earnings-release.pdf"),
  "infyR26": ("Infosys results, year to March 2026", "https://www.infosys.com/investors/reports-filings/quarterly-results/2025-2026/q4/documents/ifrs-usd-press-release.pdf"),
+ "mck": ("Business Insider on McKinsey, 17 Nov 2025", "https://finance.yahoo.com/news/ai-reshaping-mckinsey-makes-money-195132745.html"),
+ "bir22": ("Birlasoft annual report, year to March 2022", "https://www.birlasoft.com/sites/default/files/resources/downloads/investors/birlasoft-limited-annual-report-2021-22.pdf"),
+ "bir26": ("Birlasoft annual report, year to March 2026", "https://www.birlasoft.com/sites/default/files/resources/downloads/investors/annual-reports/annual-report-2025-26.pdf"),
+ "kpit22": ("KPIT investor update, year to March 2023, with 2022", "https://www.bseindia.com/xml-data/corpfiling/AttachHis/feeb52b4-97a7-4b9d-95c8-b1eb9317591e.pdf"),
+ "kpit26": ("KPIT investor update, year to March 2026", "https://www.bseindia.com/xml-data/corpfiling/AttachHis/106e8aaa-64bd-40f1-91f1-9c3daa4b9b8d.pdf"),
+ "ltts22": ("LTTS investor release, year to March 2022", "https://www.ltts.com/system/files/2022-04/LTTS-Q4FY22-Investor-Release.pdf"),
+ "ltts26": ("LTTS investor release, year to March 2026", "https://www.ltts.com/system/files/2026-04/Q4FY26_Investor_Release.pdf"),
+ "hap22": ("Happiest Minds fact sheet, September 2022 quarter", "https://www.bseindia.com/xml-data/corpfiling/AttachHis/c2db27b3-7e58-4d1e-add0-d84835e043a2.pdf"),
+ "hap26": ("Happiest Minds fact sheet, year to March 2026", "https://www.bseindia.com/xml-data/corpfiling/AttachHis/fb87716e-e340-4051-8bf6-86c5a15bfc35.pdf"),
  "cigniti": ("Coforge completes its Cigniti purchase, DataQuest India", "https://www.dqindia.com/news/coforge-completes-acquisition-of-cigniti-technologies-11784421"),
  "wns12": ("WNS Form 20-F, fiscal 2012", "https://www.sec.gov/Archives/edgar/data/1356570/000119312512185018/d338186d20f.htm"),
  "wns15": ("WNS Form 20-F, fiscal 2015", "https://www.sec.gov/Archives/edgar/data/0001356570/000119312515171216/d905427d20f.htm"),
@@ -183,14 +192,21 @@ U = [["WNS outcome-based",f"FY{y}",y,s,"A",src] for y,s,src in [(2011,.5,"wns12"
 U += [["WNS others, with outcome-based inside",f"FY{y}",y,s,"A",src] for y,s,src in [(2018,5.8,"wns18"),(2021,5.0,"wns22"),(2022,4.6,"wns22"),(2024,4.3,"wns25"),(2025,2.5,"wns25")]]
 U += [["Cognizant per unit",str(y),y,round(100*n/d,4),"A",src] for y,n,d,src in [(2022,1950,19428,"ctshK"),(2023,1801,19353,"ctsh25"),(2024,1782,19736,"ctsh25"),(2025,1949,21108,"ctsh25")]]
 U += [["Mphasis per unit",f"FY{y}",y,s,"A",src] for y,s,src in [(2022,round(100*18924/118611,4),"mphG22"),(2023,round(100*18464/138430,4),"mphG24"),(2024,round(100*13579/133340,4),"mphG24"),(2025,10.0,"mphG26"),(2026,8.4,"mphG26")]]
-used={m[-1] for m in M}|{x for g in G for x in g[6:8]}|{x for g in W for x in g[8:10]}|{u[-1] for u in U}
+# four more firms that publish the split, added to test whether the ten were a lucky pick: firm, kind, FY2022 share, FY2026 share, FY2022 and FY2026 revenue in US$ million, grade, sources, note
+X = [
+ ["KPIT","Automotive software, India",55.2,65.4,328.3,724.8,"A","kpit22","kpit26","It fell to 47.4% in the year to March 2023 before it rose."],
+ ["LTTS","Engineering services, India",30.3,33.5,880,1320.8,"A","ltts22","ltts26","The 2026 share covers continuing operations only."],
+ ["Happiest Minds","IT services, India",24.4,26.5,146.6,260.3,"A","hap22","hap26","An earlier fact sheet put 2022 at 26.0%. Either way the change is small."],
+ ["Birlasoft","IT services, India",58.6,round(100*28354.44/53099.58,1),555.2,597.5,"A","bir22","bir26","Fixed price and fixed monthly work share one line."],
+]
+used={m[-1] for m in M}|{x for g in G for x in g[6:8]}|{x for g in W for x in g[8:10]}|{u[-1] for u in U}|{x for g in X for x in g[7:9]}
 import sys; sys.path.insert(0,str(D.parent/"src")); import content as C
 def walk(o):
     if isinstance(o,dict): o=list(o.values())
     if isinstance(o,(list,tuple)):
         for x in o: yield from walk(x)
     else: yield o
-used|={x for n in ("FIRMS","COG","CLAIMS","SHOWN","TAGS","CHECKS","CALLS") for x in walk(getattr(C,n)) if isinstance(x,str)}|{"lunon","wnsDeal","wns25","cigniti"}
+used|={x for n in ("FIRMS","COG","CLAIMS","SHOWN","TAGS","CHECKS","CALLS") for x in walk(getattr(C,n)) if isinstance(x,str)}|{"lunon","wnsDeal","wns25","cigniti","mck"}
 S={k:v for k,v in S.items() if k in used}
 def w(name, head, rows):
     with open(D/name,"w",newline="",encoding="utf-8") as f: c=csv.writer(f); c.writerow(head); c.writerows(rows)
@@ -205,5 +221,6 @@ w("sources.csv",["id","title","url","kind"],[[k,*v,kind(v[1])] for k,v in S.item
 w("contract_mix.csv",["firm","period","x","amount","total","share_pct","grade","source_id"],M)
 w("gross_margin.csv",["firm","base_period","base_pct","latest_period","latest_pct","grade","source_base","source_latest","basis"],G)
 w("revenue.csv",["firm","base_period","base","latest_period","latest","years","unit","grade","source_base","source_latest","note"],W)
+w("more_firms.csv",["firm","kind","fy2022_pct","fy2026_pct","fy2022_revenue_usd_m","fy2026_revenue_usd_m","grade","source_2022","source_2026","note"],X)
 w("near_outcome.csv",["series","period","year","share_pct","grade","source_id"],U)
 print(len(S),"sources",len(M),"mix rows",len(G),"margin rows")
