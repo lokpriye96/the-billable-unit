@@ -1,5 +1,5 @@
 """Writes the source-of-truth CSV files. Every share is calculated from numerator and denominator where the filing gives both."""
-import csv, pathlib
+import re, csv, pathlib
 D = pathlib.Path(__file__).resolve().parents[1] / "data"
 S = {  # id: (title, url)
  "mphG22": ("Mphasis group overview, year to March 2022", "https://www.mphasis.com/content/dam/mphasis-com/global/en/investors/financial-results/2022/q4-group-overview-mda.pdf"),
@@ -59,6 +59,14 @@ S = {  # id: (title, url)
  "mph25": ("Mphasis annual report 2025", "https://www.mphasis.com/content/dam/mphasis-com/global/en/investors/annual-reports/2025/mphasis-annual-report-2025.pdf"),
  "mph26": ("Mphasis annual report 2026", "https://www.mphasis.com/content/dam/mphasis-com/global/en/investors/annual-reports/2026/mphasis-annual-report-2026.pdf"),
  "mphCFO": ("Mphasis CFO presentation, 27 May 2026", "https://www.mphasis.com/content/dam/mphasis-com/global/en/investors/financial-results/2027/Mphasis-Financial-Perspectives.pdf"),
+ "cofF22": ("Coforge fact sheet, year to March 2022", "https://www.coforge.com/hubfs/Factsheet-Q4FY22.pdf"),
+ "cofF23": ("Coforge results, year to March 2023", "https://www.coforge.com/hubfs/Press-Release-Intimation-Q4.pdf"),
+ "cofF24": ("Coforge results, year to March 2024", "https://www.coforge.com/hubfs/Press_Release_Intimation_May_02_2024.pdf"),
+ "cofF26": ("Coforge results, year to March 2026, with 2025", "https://nsearchives.nseindia.com/corporate/COFORGE_05052026163751_Press_releaseMay05.pdf"),
+ "cofQ2": ("Coforge results, September 2024 quarter, with and without Cigniti", "https://nsearchives.nseindia.com/corporate/COFORGE_22102024235618_PR_Intimation.pdf"),
+ "cofAR22": ("Coforge annual report 2021-22", "https://www.coforge.com/hubfs/Coforge-Annual-Report-FY%202021-22.pdf"),
+ "cofAR26": ("Coforge annual report 2025-26", "https://www.bseindia.com/xml-data/corpfiling/Attachhis/b6778798-69aa-4fea-b818-8182497957b3.pdf"),
+ "hfsS": ("HFS Research with EY, 15 Jul 2026: Stop buying AI like labor", "https://www.hfsresearch.com/research/stop-buying-ai-like-labor/"),
  "cof23": ("Coforge fact sheet, December 2022 quarter", "https://www.coforge.com/hubfs/Fact-Sheet-Q3FY23.pdf"),
  "cof24": ("Coforge fact sheet, December 2023 quarter", "https://nsearchives.nseindia.com/corporate/COFORGE_22012024154546_PressRelease.pdf"),
  "cof26": ("Coforge fact sheet, December 2025 quarter", "https://www.coforge.com/hubfs/Intimation-of-Press-Release-Fact-Sheet-Web-Presentation.pdf"),
@@ -141,7 +149,7 @@ for y,s,src in [(2020,53,"infy22"),(2021,53,"infy22"),(2022,53,"infy22"),(2023,5
 r("Infosys","Apr–Sep 2026",2026.5,s=54,src="infyH1")
 for y,n,d,src in [(2019,343906,563433,"wit21"),(2020,362926,590600,"wit22"),(2021,372121,602855,"wit23"),(2022,454555,784761,"wit24K"),(2023,501204,898829,"wit24"),(2024,501947,893476,"wit24"),(2025,480920,888192,"wit26"),(2026,481768,919300,"wit26")]: r("Wipro",f"FY{y}",y,n,d,src=src)
 for y,n,d,src in [(2020,23051.57,88238.25,"mph21"),(2021,24794.45,96920.37,"mph22"),(2022,32923.43,118611.20,"mph22"),(2023,41970.48,138429.83,"mph24"),(2024,42095.60,133340.05,"mph24"),(2025,45434.08,142233.68,"mph25"),(2026,70927,160101,"mph26")]: r("Mphasis",f"FY{y}",y,n,d,src=src)
-for lab,x,s,src in [("Dec 2021 qtr",2022,53.9,"cof23"),("Dec 2022 qtr",2023,50.4,"cof23"),("Dec 2023 qtr",2024,51.0,"cof24"),("Dec 2024 qtr",2025,45.4,"cof26"),("Dec 2025 qtr",2026,46.9,"cof26"),("Sep 2026 qtr",2026.7,40.5,"cof27")]: r("Coforge",lab,x,s=s,src=src)
+for lab,x,s,src in [("FY2021",2021,54.0,"cofF22"),("FY2022",2022,54.0,"cofF22"),("FY2023",2023,52.0,"cofF23"),("FY2024",2024,50.4,"cofF24"),("FY2025",2025,46.2,"cofF26"),("FY2026",2026,46.9,"cofF26"),("Sep 2026 qtr",2026.7,40.5,"cof27")]: r("Coforge",lab,x,s=s,src=src)
 for y,n,d,src in [(2022,174884,261087,"ltm23"),(2023,219346,331830,"ltm23"),(2024,234224+9062,355170,"ltm25"),(2025,264207+7793,380081,"ltm26"),(2026,291906+16396,423076,"ltm26")]: r("LTM",f"FY{y}",y,n,d,src=src)  # fixed price, maintenance, products: one line until fiscal 2023
 r("Globant","2018",2018,s=17.4,src="glob20")
 for y,n,d,src in [(2019,106386,659325,"glob20"),(2020,107033,814139,"glob21"),(2021,218846,1297078,"glob21")]: r("Globant",str(y),y,n,d,src=src)
@@ -170,7 +178,7 @@ G = [
  ["Infosys","FY2022",32.6,"FY2026",30.2,"A","infy22","infy26","As reported under IFRS"],
  ["Wipro","FY2022",round(100*235062/790934,1),"FY2026",round(100*270048/926240,1),"B","wit22","wit26","Calculated: revenue minus cost of revenues"],
  ["Mphasis","FY2022",27.4,"FY2026",28.4,"A","mphG22","mphG26","As the company reports it. In the year fixed price jumped, it slipped from 28.7% to 28.4%"],
- ["Coforge","Dec 2021 qtr",32.4,"Dec 2025 qtr",32.9,"A","cof23","cof26","As the company reports it, one quarter against the same quarter four years earlier"],
+ ["Coforge","FY2022",32.0,"FY2026",33.8,"A","cofF22","cofF26","As the company reports it"],
  ["CI&T","2022",36.9,"2025",33.8,"A","cint22","cint25","Adjusted gross margin, as the company reports it"],
  ["Genpact","2022",round(100-100*2834.8/4371.172,1),"2025",36.0,"B","g22","g25K","2022 calculated from filed revenue and cost; 2025 as reported. Genpact credits operating leverage, not pricing"],
 ]
@@ -185,11 +193,11 @@ W = [
  ["Infosys","FY2022",16311,"FY2026",20158,4,"US$ million","A","infyR22","infyR26",""],
  ["Grid Dynamics","2022",310.482,"2025",411.827,3,"US$ million","A","gdyn22","gdyn25",""],
  ["Wipro","FY2022",10355.9,"FY2026",10478.1,4,"US$ million","A","witR22","witR26","IT services segment"],
- ["Coforge","Dec 2021 qtr",221.6,"Dec 2025 qtr",478.2,4,"US$ million","A","cof23","cof26","One quarter against the same quarter four years earlier. Growth includes Cigniti, which it bought"],
+ ["Coforge","FY2022",866.5,"FY2026",1870.3,4,"US$ million","A","cofF22","cofF26","Growth includes Cigniti, which it bought"],
 ]
 # the two rungs nearest to an outcome: series, period, year, share, grade, source
 U = [["WNS outcome-based",f"FY{y}",y,s,"A",src] for y,s,src in [(2011,.5,"wns12"),(2012,1.4,"wns12"),(2013,1.1,"wns15"),(2014,.9,"wns15"),(2015,1.1,"wns17"),(2016,.7,"wns17"),(2017,.3,"wns17")]]
-U += [["WNS others, with outcome-based inside",f"FY{y}",y,s,"A",src] for y,s,src in [(2018,5.8,"wns18"),(2021,5.0,"wns22"),(2022,4.6,"wns22"),(2024,4.3,"wns25"),(2025,2.5,"wns25")]]
+U += [["WNS others, with outcome-based inside",f"FY{y}",y,s,"A",src] for y,s,src in [(2018,5.8,"wns18"),(2021,5.0,"wns22"),(2022,4.6,"wns22"),(2024,round(100*55970/1323365,1),"wns25"),(2025,round(100*33947/1314942,1),"wns25")]]
 U += [["Cognizant per unit",str(y),y,round(100*n/d,4),"A",src] for y,n,d,src in [(2022,1950,19428,"ctshK"),(2023,1801,19353,"ctsh25"),(2024,1782,19736,"ctsh25"),(2025,1949,21108,"ctsh25")]]
 U += [["Mphasis per unit",f"FY{y}",y,s,"A",src] for y,s,src in [(2022,round(100*18924/118611,4),"mphG22"),(2023,round(100*18464/138430,4),"mphG24"),(2024,round(100*13579/133340,4),"mphG24"),(2025,10.0,"mphG26"),(2026,8.4,"mphG26")]]
 # four more firms that publish the split, added to test whether the ten were a lucky pick: firm, kind, FY2022 share, FY2026 share, FY2022 and FY2026 revenue in US$ million, grade, sources, note
@@ -206,18 +214,23 @@ def walk(o):
     if isinstance(o,(list,tuple)):
         for x in o: yield from walk(x)
     else: yield o
-used|={x for n in ("FIRMS","COG","CLAIMS","SHOWN","TAGS","CHECKS","CALLS") for x in walk(getattr(C,n)) if isinstance(x,str)}|{"lunon","wnsDeal","wns25","cigniti","mck"}
+used|={x for n in ("FIRMS","COG","CLAIMS","SHOWN","TAGS","CHECKS","CALLS") for x in walk(getattr(C,n)) if isinstance(x,str)}|{"lunon","wnsDeal","wns25","cigniti","mck","hfsS","cofQ2","cofAR22","cofAR26"}
 S={k:v for k,v in S.items() if k in used}
 def w(name, head, rows):
     with open(D/name,"w",newline="",encoding="utf-8") as f: c=csv.writer(f); c.writerow(head); c.writerows(rows)
 def kind(u):
     has=lambda *a: any(x in u for x in a)
     if has("stockanalysis","fool.com","gurufocus","marketscreener"): return "Call transcript"
-    if has("yahoo.com/technology"): return "News wire"
+    if has("yahoo.com"): return "News report"
     if has("dqindia","hfsresearch","northridge","future-processing","offshore.dev","lunon","barodaetrade","open.cx"): return "Research or third party"
     if has("sec.gov","nseindia","bseindia","sec-filings"): return "Filing"
     return "Company document"
-w("sources.csv",["id","title","url","kind"],[[k,*v,kind(v[1])] for k,v in S.items()])
+host=lambda u: re.sub(r"^www\.","",u.split("/")[2])
+w("sources.csv",["id","title","url","kind","published_on"],[[k,*v,kind(v[1]),host(v[1])] for k,v in S.items()])
+# the quarter Coforge first counted Cigniti: fixed price, % of revenue
+w("coforge_cigniti.csv",["period","scope","fixed_price_pct","source_id"],[["Jun 2024 qtr","as reported",50.4,"cofQ2"],["Sep 2024 qtr","with Cigniti",42.5,"cofQ2"],["Sep 2024 qtr","without Cigniti",49.0,"cofQ2"]])
+# WNS, fiscal 2025 report: what the text says against what its own revenue table gives, US$ thousand
+w("wns_two_numbers.csv",["fiscal_year","billed_by_headcount","revenue","not_by_headcount_pct","stated_non_linear_pct","source_id"],[[2024,942273,1323365,round(100*(1-942273/1323365),1),"","wns25"],[2025,966205,1314942,round(100*(1-966205/1314942),1),28.8,"wns25"]])
 w("contract_mix.csv",["firm","period","x","amount","total","share_pct","grade","source_id"],M)
 w("gross_margin.csv",["firm","base_period","base_pct","latest_period","latest_pct","grade","source_base","source_latest","basis"],G)
 w("revenue.csv",["firm","base_period","base","latest_period","latest","years","unit","grade","source_base","source_latest","note"],W)

@@ -2,14 +2,14 @@
 FIRMS = {  # kind, short note, sources, judgement call index
  "Mphasis": ("IT services, India", "Fixed price only. Per-transaction work is a separate line.", ["mph26"], None),
  "Globant": ("Software engineering, Latin America and US", "Fixed price as filed.", ["glob25"], 2),
- "EPAM": ("Software engineering, US", "Fixed price as filed.", ["epam25","epamQ3"], 1),
+ "EPAM": ("Software engineering, US", "Fixed price as filed. It includes maintenance and support contracts.", ["epam25","epamQ3"], 1),
  "Cognizant": ("IT services, US", "Fixed price only. Per-transaction work is a separate line.", ["ctshQ3"], 0),
  "LTM": ("IT services, India", "The line is everything not billed by the hour, maintenance included.", ["ltm23","ltm26"], None),
  "Endava": ("Software engineering, UK", "The line stops at June 2025. Endava will restate later quarters and says the year to June 2025 is not affected.", ["dava25","davaR"], 4),
  "Infosys": ("IT services, India", "Filed in whole percentages, so small moves stay hidden.", ["infyH1"], None),
- "Grid Dynamics": ("Software engineering, US", "Share of hourly plus fixed-fee revenue.", ["gdyn25","gdynQ3"], None),
+ "Grid Dynamics": ("Software engineering, US", "Share of hourly plus fixed-fee revenue. Even its fixed-fee revenue is recorded by the hours worked.", ["gdyn25","gdynQ3"], None),
  "Wipro": ("IT services, India", "Fixed price and volume work share one line. Capco, bought in 2021, is a consulting firm.", ["wit26","capco"], 3),
- "Coforge": ("IT services, India", "The September 2026 quarter includes Encora, added from 1 May 2026. The full-year view leaves it out.", ["cof27","encora"], 3),
+ "Coforge": ("IT services, India", "This line also holds fixed-monthly, transaction-based and outcome-based work. Between its 2022 and 2026 accounts, fixed-capacity work moved from this line to the hourly one. The September 2026 quarter includes Encora, added from 1 May 2026; the full-year view leaves it out.", ["cofAR22","cofAR26","cof27","encora"], 3),
 }
 COG = [  # who, when, parts, tap-for-detail, grade, sources
  ("The CEO","18 May 2026",[["fixed",50],["outcome",10],["unstated",40]],"He said the mix is 50% fixed price and 10% outcome-based. He did not say what the total is, so it may not be revenue.","B",["ctshJPM"]),
@@ -43,7 +43,7 @@ TAGS = [  # name, label on the tag, price, step, catch, grade, sources
  ("Maximus","\u201cperformance-based\u201d","57%",4,"The share of its revenue paid this way: mostly calls, assessments and enrolments. Some job-placement contracts do pay on results.","A",["mms"]),
  ("Salesforce Agentforce","per action","$0.10",3,"The same page also sells $2 a conversation and $5 a user.","B",["sf"]),
 ]
-READY = [(68,"expect to sign an outcome-linked AI contract within 12 months"),(19,"have redesigned how they buy"),(13,"have one company-wide way to judge AI proposals")]
+READY = [(68,"expect to sign an AI contract within 12 months that is priced on outcomes, usage or shared risk"),(19,"have redesigned how they buy"),(13,"have one company-wide way to judge AI proposals")]
 CHECKS = [  # key, question, options, why, sources
  ("counts","What does the meter count?",["Hours","Usage","Finished units","Client's own result"],"Only the last one is an outcome. The rest are fair prices, but for something else.",[]),
  ("risk","Does the fee fall if the result is missed?",["Yes","No"],"Put only part of the fee at risk. One source suggests 10% to 30%; full risk on a short job scares good vendors away.",["fut","off"]),
@@ -56,8 +56,8 @@ CALLS = [  # tab, question, options, index of the call, headline, why, what woul
  dict(k="Cognizant",q="Did AI cause Cognizant's rise?",o=["Yes","Not proven","No"],a=1,h="Not proven. It was already rising.",w="Almost the same gain in the four years before 2022 as in the time since.",x="A filing or a client saying AI changed the contract.",g="pace",s=["ctsh18","ctshK","ctshQ3"]),
  dict(k="EPAM",q="Did EPAM earn its rise, or buy it?",o=["Earned it","Bought it","Depends on the year"],a=2,h="2024 was earned. For 2025, nobody outside can tell.",w="The orange bar assumes all the revenue it bought was fixed price, and takes it out. 2024 is still above the year before. 2025 is not. The 2026 rise came after those deals.",x="EPAM splitting acquired revenue by contract type.",g="worst",s=["epam25","epamQ3"]),
  dict(k="Globant",q="Is Globant's 2024 jump real?",o=["Yes","No","Leave it open"],a=2,h="Left open.",w="Two companies bought just before the jump counted for a full year in 2024.",x="Revenue by contract type for the companies it bought.",g="deals",s=["glob25","gut","iteris"]),
- dict(k="Wipro, Coforge",q="Did AI push these two down?",o=["Yes","No sign of it"],a=1,h="No sign of it. The fall came first.",w="Both were falling before AI could touch a contract. Wipro's first drop also includes a change in what it counts.",x="A rise after 2026, as AI contracts reach revenue.",g="before",s=["wit23","wit24K","cof23"]),
+ dict(k="Wipro, Coforge",q="Did AI push these two down?",o=["Yes","No sign of it"],a=1,h="No sign of it. Both falls have another explanation.",w="Wipro was falling before ChatGPT, and its first drop includes a change in what it counts. Coforge fell in the quarter it added Cigniti. Without Cigniti, it slipped only 1.4 points.",x="A rise after 2026, as AI contracts reach revenue.",g="before",s=["wit23","wit24K","cofQ2"]),
  dict(k="Endava",q="How far can Endava's numbers be used?",o=["All of them","To June 2025","Not at all"],a=1,h="To June 2025, and no further.",w="The company has said later accounts will be restated.",x="The restated accounts.",g="stop",s=["dava25","davaR"]),
- dict(k="The big one",q="Does more fixed price mean outcome pricing?",o=["Yes","No"],a=1,h="No. It can even hide it.",w="Outcome work sits inside other lines, so the same number can mean two different deals.",x="Any large vendor filing outcome work as its own line.",g="files",s=["ctshQ3","acn"]),
+ dict(k="The big one",q="Does more fixed price mean outcome pricing?",o=["Yes","No"],a=1,h="No. It can even hide it.",w="Outcome work sits inside other lines. Coforge, for one, counts it inside fixed price. So the same number can mean two different deals.",x="Any large vendor filing outcome work as its own line.",g="files",s=["cofAR26","ctshQ3","acn"]),
 ]
 ROLES = [("I buy","Write the AI saving into the renewal clause now.","Test a renewal date","verdict","sim"),("I sell","File outcome work as its own number.","See who shows theirs","said","who"),("I set prices","Ask what is counted before what it costs.","See what prices count","meter","ladder")]
