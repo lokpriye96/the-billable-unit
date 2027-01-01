@@ -1,0 +1,28 @@
+name: Checks
+# Recomputes every number, uses every control at desktop and phone size, and opens every source link.
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: "0 4 * * 1"   # Mondays, 9:30 AM IST
+  workflow_dispatch:
+jobs:
+  page:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install playwright
+      - run: python src/make_data.py && python src/build.py && git diff --exit-code docs data
+      - run: python tests/test_numbers.py
+      - run: python tests/look.py
+  links:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python tools/check_links.py

@@ -1,0 +1,210 @@
+"""Writes the source-of-truth CSV files. Every share is calculated from numerator and denominator where the filing gives both."""
+import csv, pathlib
+D = pathlib.Path(__file__).resolve().parents[1] / "data"
+S = {  # id: (title, url)
+ "mphG22": ("Mphasis group overview, year to March 2022", "https://www.mphasis.com/content/dam/mphasis-com/global/en/investors/financial-results/2022/q4-group-overview-mda.pdf"),
+ "mphG24": ("Mphasis group overview, year to March 2024", "https://www.mphasis.com/content/dam/mphasis-com/global/en/investors/financial-results/2024/q4-group-overview-mda.pdf"),
+ "mphG26": ("Mphasis group overview, year to March 2026", "https://www.mphasis.com/content/dam/mphasis-com/global/en/investors/financial-results/2026/q4-group-overview-mda.pdf"),
+ "ltmR23": ("LTIMindtree results, year to March 2023", "https://www.businesswire.com/news/home/20230427005570/en"),
+ "ltmC26": ("LTM earnings call, 23 Apr 2026", "https://nsearchives.nseindia.com/corporate/LTI_29042026130252_Intimationtostockexchanges2.pdf"),
+ "witR22": ("Wipro results, year to March 2022, Form 6-K", "https://www.sec.gov/Archives/edgar/data/1123799/000119312522138676/d356816dex991.htm"),
+ "witR26": ("Wipro results, year to March 2026, Form 6-K", "https://www.sec.gov/Archives/edgar/data/1123799/000119312526161792/d92697dex991.htm"),
+ "infyR22": ("Infosys US dollar accounts, year to March 2022", "https://www.infosys.com/investors/reports-filings/quarterly-results/2021-2022/q4/documents/ifrs-usd-earnings-release.pdf"),
+ "infyR26": ("Infosys results, year to March 2026", "https://www.infosys.com/investors/reports-filings/quarterly-results/2025-2026/q4/documents/ifrs-usd-press-release.pdf"),
+ "cigniti": ("Coforge completes its Cigniti purchase, DataQuest India", "https://www.dqindia.com/news/coforge-completes-acquisition-of-cigniti-technologies-11784421"),
+ "wns12": ("WNS Form 20-F, fiscal 2012", "https://www.sec.gov/Archives/edgar/data/1356570/000119312512185018/d338186d20f.htm"),
+ "wns15": ("WNS Form 20-F, fiscal 2015", "https://www.sec.gov/Archives/edgar/data/0001356570/000119312515171216/d905427d20f.htm"),
+ "wns17": ("WNS Form 20-F, fiscal 2017", "https://www.sec.gov/Archives/edgar/data/0001356570/000119312517217859/d369012d20f.htm"),
+ "ctsh18": ("Cognizant Q4 2018 results presentation", "https://cognizant.q4cdn.com/123993165/files/doc_presentations/2018/q4-earnings-presentation.pdf"),
+ "ctsh19": ("Cognizant 2019 Form 10-K", "https://cognizant.q4cdn.com/123993165/files/doc_financials/2019/q4/cognizant-2019-10k.pdf"),
+ "ctshK": ("Cognizant Form 10-K, 2022", "https://www.sec.gov/Archives/edgar/data/1058290/000105829023000027/Financial_Report.xlsx"),
+ "ctsh25": ("Cognizant 2025 Form 10-K, revenue by contract type", "https://www.sec.gov/Archives/edgar/data/1058290/000105829026000008/R48.htm"),
+ "ctshQ3": ("Cognizant Form 10-Q, September 2026", "https://www.sec.gov/Archives/edgar/data/1058290/000105829026000041/R24.htm"),
+ "ctshAR23": ("Cognizant 2023 annual report", "https://www.cognizant.com/en_us/about/documents/2023-annual-report.pdf"),
+ "ctshAR24": ("Cognizant 2024 annual report", "https://cognizant.q4cdn.com/123993165/files/doc_financials/2024/ar/CTSH-2024-Annual-Report_Final2.pdf"),
+ "ctshAR25": ("Cognizant 2025 annual report", "https://cognizant.q4cdn.com/123993165/files/doc_financials/2025/ar/2025_Annual_Report_Final.pdf"),
+ "ctshJPM": ("Cognizant at the J.P. Morgan conference, 18 May 2026", "https://stockanalysis.com/stocks/ctsh/transcripts/666780-j-p-morgan-54th-annual-global-technology-media-and-communications-conference/"),
+ "ctshBMO": ("Cognizant at the BMO conference, 12 Nov 2026", "https://stockanalysis.com/stocks/ctsh/transcripts/794470-bmo-capital-technology-and-innovation-leaders-conference/"),
+ "ctshCall": ("Cognizant Q3 2026 earnings call transcript", "https://cognizant.q4cdn.com/123993165/files/doc_earnings/2026/q3/transcript/Transcript_CTSHQ3-2026-Earnings-Call.pdf"),
+ "infy25": ("Infosys Form 20-F, fiscal 2025", "https://www.sec.gov/Archives/edgar/data/1067491/000095017025091925/infy-20250331.htm"),
+ "infy26": ("Infosys Form 20-F, fiscal 2026", "https://www.sec.gov/Archives/edgar/data/1067491/000119312526270520/infy-20260331.htm"),
+ "infy22": ("Infosys Form 20-F, fiscal 2022", "https://www.sec.gov/Archives/edgar/data/1067491/000156459022023521/infy-20f_20220331.htm"),
+ "infyH1": ("Infosys Form 6-K, September 2026 quarter", "https://www.sec.gov/Archives/edgar/data/0001067491/000106749126000044/exv99w07.htm"),
+ "wit21": ("Wipro Form 20-F, fiscal 2021", "https://www.sec.gov/Archives/edgar/data/1123799/000119312521186704/Financial_Report.xlsx"),
+ "wit22": ("Wipro Form 20-F, fiscal 2022", "https://www.sec.gov/Archives/edgar/data/1123799/000119312522170560/Financial_Report.xlsx"),
+ "wit23": ("Wipro Form 20-F, fiscal 2023", "https://www.sec.gov/Archives/edgar/data/1123799/000095017023023911/Financial_Report.xlsx"),
+ "wit24": ("Wipro accounts, March 2024", "https://www.wipro.com/content/dam/nexus/en/investor/quarterly-results/2023-2024/q4fy24/consolidated-financial-statement-q4fy24.pdf"),
+ "wit24K": ("Wipro Form 20-F, fiscal 2024", "https://www.sec.gov/Archives/edgar/data/1123799/000095017024063468/Financial_Report.xlsx"),
+ "wit26": ("Wipro accounts, March 2026", "https://www.wipro.com/content/dam/nexus/en/investor/quarterly-results/2025-2026/q4fy26/consolidated-financial-statement-q4fy26.pdf"),
+ "mph21": ("Mphasis annual report 2021", "https://www.mphasis.com/content/dam/mphasis-com/global/en/home/mphasis-annual-report-2021.pdf"),
+ "mph22": ("Mphasis annual report 2022", "https://www.mphasis.com/content/dam/mphasis-com/global/en/investors/annual-reports/mphasis-annual-report-2022.pdf"),
+ "ltm23": ("LTIMindtree consolidated accounts, fiscal 2023", "https://www.ltm.com/content/dam/ltimcorporatewebsite/annual-reports-2023/pdfs/ltm-financials.pdf"),
+ "ltm26": ("LTM consolidated accounts, fiscal 2026", "https://ltm.com/content/dam/ltimcorporatewebsite/annual-report-2026/ltm-limited-iar-2025-26-consolidated-financial-statements.pdf"),
+ "wns18": ("WNS Form 20-F, fiscal 2018", "https://www.sec.gov/Archives/edgar/data/1356570/000119312518165444/d519691d20f.htm"),
+ "wns22": ("WNS Form 20-F, fiscal 2022", "https://www.sec.gov/Archives/edgar/data/1356570/000119312522153033/d22278d20f.htm"),
+ "hclO22": ("HCLTech investor release, 12 Oct 2022", "https://www.hcltech.com/sites/default/files/document/open/quarter-results/2022-10/HCLTech_Q2_FY23_Investor_Release.pdf"),
+ "hcl26": ("HCLTech investor release, 21 Apr 2026", "https://www.hcltech.com/sites/default/files/document/open/quarter-results/2026-04/hcltech-q4-fy26-investor-release.pdf"),
+ "cap25": ("Capgemini 2025 consolidated accounts", "https://investors.capgemini.com/en/file/30106?download=1"),
+ "tm26": ("Tech Mahindra annual report 2025-26", "https://insights.techmahindra.com/investors/tml-integrated-annual-report-fy-2025-26.pdf"),
+ "mph24": ("Mphasis annual report 2024", "https://www.mphasis.com/content/dam/mphasis-com/global/en/investors/annual-reports/2024/mphasis-annual-report-2024.pdf"),
+ "mph25": ("Mphasis annual report 2025", "https://www.mphasis.com/content/dam/mphasis-com/global/en/investors/annual-reports/2025/mphasis-annual-report-2025.pdf"),
+ "mph26": ("Mphasis annual report 2026", "https://www.mphasis.com/content/dam/mphasis-com/global/en/investors/annual-reports/2026/mphasis-annual-report-2026.pdf"),
+ "mphCFO": ("Mphasis CFO presentation, 27 May 2026", "https://www.mphasis.com/content/dam/mphasis-com/global/en/investors/financial-results/2027/Mphasis-Financial-Perspectives.pdf"),
+ "cof23": ("Coforge fact sheet, December 2022 quarter", "https://www.coforge.com/hubfs/Fact-Sheet-Q3FY23.pdf"),
+ "cof24": ("Coforge fact sheet, December 2023 quarter", "https://nsearchives.nseindia.com/corporate/COFORGE_22012024154546_PressRelease.pdf"),
+ "cof26": ("Coforge fact sheet, December 2025 quarter", "https://www.coforge.com/hubfs/Intimation-of-Press-Release-Fact-Sheet-Web-Presentation.pdf"),
+ "cof27": ("Coforge fact sheet, September 2026 quarter", "https://nsearchives.nseindia.com/corporate/COFORGE_23102026162532_2FactSheetWebPresentationF.pdf"),
+ "cofCall": ("Coforge earnings call, 23 Oct 2026", "https://stockanalysis.com/quote/nse/COFORGE/transcripts/716255-q2-26-27/"),
+ "ltm25": ("LTIMindtree consolidated accounts, fiscal 2025", "https://www.ltm.com/annual-report-2025/pdfs/ltm-ir-2024-25-consolidated-financial-statements.pdf"),
+ "glob20": ("Globant Form 20-F, 2020", "https://www.sec.gov/Archives/edgar/data/1557860/000110465921029294/glob-20201231.htm"),
+ "glob21": ("Globant Form 20-F, 2021", "https://www.sec.gov/Archives/edgar/data/1557860/000162828022004280/glob-20211231.htm"),
+ "glob24": ("Globant 2024 audited accounts", "https://filecache.investorroom.com/mr5ir_globant/687/download/3.%20IFRS%202024%20Financial%20Statements%20and%20Audit%20Report.pdf"),
+ "glob25": ("Globant 2025 audited accounts", "https://filecache.investorroom.com/mr5ir_globant/796/download/3.%20IFRS%202025%20Financial%20Statements%20and%20Audit%20Report.pdf"),
+ "glob25K": ("Globant Form 20-F, 2025", "https://www.sec.gov/Archives/edgar/data/1557860/000162828026012910/glob-20251231.htm"),
+ "glob23R": ("Globant 2023 full-year results", "https://investors.globant.com/2024-02-15-Globant-Reports-2023-Fourth-Quarter-and-Full-Year-Financial-Results"),
+ "globQ2": ("Globant Q2 2026 earnings call", "https://www.fool.com/earnings/call-transcripts/2026/08/20/globant-glob-q2-2026-earnings-call-transcript/"),
+ "globQ3": ("Globant Q3 2026 results, Form 6-K", "https://www.sec.gov/Archives/edgar/data/0001557860/000110465926130143/tm2630201d1_ex99-1.htm"),
+ "epamK": ("EPAM Form 10-K, 2022", "https://www.sec.gov/Archives/edgar/data/1352010/000135201023000013/epam-20221231.htm"),
+ "epam20": ("EPAM Form 10-K, 2020", "https://www.sec.gov/Archives/edgar/data/1352010/000135201021000010/Financial_Report.xlsx"),
+ "gut": ("Globant buys a majority of GUT, 28 Nov 2023", "https://finance.yahoo.com/news/globant-shakes-creative-tech-industries-125100466.html"),
+ "iteris": ("Globant buys Iteris, 28 Dec 2023", "https://www.globant.com/news/globant-acquires-brazilian-consultancy-iteris"),
+ "epam24": ("EPAM Form 10-K, 2024", "https://www.sec.gov/Archives/edgar/data/1352010/000135201025000007/epam-20241231.htm"),
+ "epam23": ("EPAM Form 10-K, 2023", "https://www.sec.gov/Archives/edgar/data/1352010/000135201024000008/epam-20231231.htm"),
+ "epam25": ("EPAM Form 10-K, 2025", "https://www.sec.gov/Archives/edgar/data/1352010/000135201026000015/epam-20251231.htm"),
+ "epamQ3": ("EPAM Form 10-Q, September 2026", "https://www.sec.gov/Archives/edgar/data/0001352010/000135201026000052/epam-20260930.htm"),
+ "dava22": ("Endava Form 20-F, fiscal 2022", "https://www.sec.gov/Archives/edgar/data/1656081/000165608122000042/dava-20220630.htm"),
+ "dava24": ("Endava fiscal 2024 accounts, Form 6-K", "https://investors.endava.com/sec-filings/content/0001656081-24-000035/signedfy24ukplcstats.htm"),
+ "dava25": ("Endava Form 20-F, fiscal 2025", "https://investors.endava.com/sec-filings/content/0001656081-25-000039/dava-20250630.htm"),
+ "dava22AR": ("Endava annual report, fiscal 2022", "https://investors.endava.com/_assets/_9974cdf9a5549e1a400ad785209084b2/endava/db/2843/26947/file/ENDAVA_PLC_annual_report_FY22_-_FINAL.pdf"),
+ "davaR": ("Endava Form 6-K, 28 Oct 2026, restatement notice", "https://investors.endava.com/sec-filings/content/0001193125-26-435193/0001193125-26-435193.pdf"),
+ "gdyn22": ("Grid Dynamics Form 10-K, 2022", "https://www.sec.gov/Archives/edgar/data/1743725/000162828023005637/gdyn-20221231.htm"),
+ "gdyn25": ("Grid Dynamics Form 10-K, 2025", "https://www.sec.gov/Archives/edgar/data/1743725/000174372526000007/gdyn-20251231.htm"),
+ "gdyn23R": ("Grid Dynamics 2023 full-year results", "https://www.businesswire.com/news/home/20240222291677/en/Grid-Dynamics-Reports-Fourth-Quarter-and-Full-Year-2023-Financial-Results"),
+ "gdynQ3": ("Grid Dynamics Form 10-Q, September 2026", "https://www.sec.gov/Archives/edgar/data/0001743725/000174372526000031/gdyn-20260930.htm"),
+ "wns20": ("WNS Form 20-F, fiscal 2020", "https://www.sec.gov/Archives/edgar/data/1356570/000119312520131094/Financial_Report.xlsx"),
+ "wns21": ("WNS Form 20-F, fiscal 2021", "https://www.sec.gov/Archives/edgar/data/1356570/000119312521161742/Financial_Report.xlsx"),
+ "wns25": ("WNS Form 10-K, fiscal 2025", "https://www.sec.gov/Archives/edgar/data/1356570/000119312525118506/d897405d10k.htm"),
+ "wnsDeal": ("Capgemini press release on buying WNS, 7 Jul 2025", "https://www.capgemini.com/at-de/wp-content/uploads/sites/11/2025/07/Capgemini_-_2025-07-07_-_Capgemini_to_acquire_WNS_to_create_a_global_leader_in_Intelligent_Operations.pdf"),
+ "lunon": ("Lunon: the pricing unit moves first (Sep 2026)", "https://lunon.ai/insights/from-ai-pilot-to-operating-system"),
+ "g25": ("Genpact Q2 2025 earnings call", "https://www.marketscreener.com/news/genpact-q2-fy25-earnings-call-transcript-ce7c5edddb88f523"),
+ "g26": ("Genpact Q2 2026 earnings call", "https://stockanalysis.com/stocks/g/transcripts/662817-q2-2026/"),
+ "g26k": ("Genpact Q2 2026 call key points", "https://www.gurufocus.com/stock/G/transcripts/9014887"),
+ "g26q": ("Genpact Form 10-Q, September 2026", "https://www.sec.gov/Archives/edgar/data/0001398659/000139865926000019/g-20260930.htm"),
+ "g26c3": ("Genpact Q3 2026 earnings call", "https://stockanalysis.com/stocks/g/transcripts/726867-q3-2026/"),
+ "g26q3": ("Genpact Q3 2026 results, Form 8-K", "https://www.sec.gov/Archives/edgar/data/0001398659/000139865926000017/genpactltdexhibit991q326.htm"),
+ "hcl19": ("HCLTech investor release, March 2019", "https://www.bseindia.com/xml-data/corpfiling/AttachHis/91e64142-9ba8-496c-8f1a-2a10451c33c6.pdf"),
+ "hcl21b": ("Broker note quoting HCLTech's March 2021 release", "https://www.barodaetrade.com/Reports/HCLTechnologies-Q4FY21ResultReview23Apr21-Research.pdf"),
+ "hcl22": ("HCLTech investor release, March 2022", "https://www.hcltech.com/sites/default/files/document/open/quarter-results/2022-09/HCL_Tech_Q4_FY22_Investor_Release.pdf"),
+ "hcl24": ("HCLTech investor release, March 2024", "https://www.hcltech.com/sites/default/files/document/open/quarter-results/2024-04/HCLTech_Q4_FY24_Investor_Release.pdf"),
+ "hcl25": ("HCLTech investor release, March 2025", "https://www.hcltech.com/sites/default/files/document/open/quarter-results/2025-05/HCLTech_Q4_FY25_Investor_Release.pdf"),
+ "tcs15": ("TCS annual report 2014-15", "https://www.tcs.com/content/dam/tcs/investor-relations/financial-statements/2014-15/ar/TCS%20Annual%20Report%202014-2015.pdf"),
+ "tcs26": ("TCS accounts, December 2025", "https://www.tcs.com/content/dam/tcs/investor-relations/financial-statements/2025-26/q3/IFRS/Condensed%20Consolidated,%20Unaudited%20-%20USD.pdf"),
+ "tcsR": ("Reuters, 20 Aug 2026: AI reshapes India's IT contracts", "https://finance.yahoo.com/technology/ai/articles/ai-reshapes-indias-services-sector-230207528.html"),
+ "acn": ("Accenture Q1 fiscal 2027 earnings call, 17 Dec 2026", "https://investor.accenture.com/~/media/files/a/accenture-v4/investors/earnings-reports/2027/accenture-first-quarter-fiscal-2027-conference-call-transcript.pdf"),
+ "cra": ("CRA International annual report, fiscal 2025", "https://www.sec.gov/Archives/edgar/data/1053706/000110465926068215/tm263078d2_ars.pdf"),
+ "mms": ("Maximus Form 10-K, fiscal 2026", "https://www.sec.gov/Archives/edgar/data/0001032220/000103222026000056/mms-20260930.htm"),
+ "cint": ("CI&T Q3 2026 results, Form 6-K", "https://www.sec.gov/Archives/edgar/data/0001868995/000129281426005237/cintfs3q26_6k.htm"),
+ "cintQ2": ("CI&T Q2 2026 earnings call", "https://www.fool.com/earnings/call-transcripts/2026/08/19/cit-cint-q2-2026-earnings-call-transcript/"),
+ "encora": ("Coforge: Encora acquisition closed, 23 Apr 2026", "https://news.coforge.com/newsroom/press-release/coforge-announces-the-successful-closure-of-the-encora-acquisition"),
+ "capco": ("Wipro Form 6-K, 4 Mar 2021: agreement to buy Capco", "https://www.sec.gov/Archives/edgar/data/1123799/000119312521071440/d37375dex991.htm"),
+ "off": ("Offshore.dev: why outcome contracts fail", "https://offshore.dev/blog/outcome-based-contracts-are-winning-on-paper-and-failing-in-practice-here-is-the-gap-nobody-fixes"),
+ "cintC": ("CI&T Q3 2026 earnings call", "https://www.fool.com/earnings/call-transcripts/2026/11/12/cit-cint-q3-2026-earnings-call-transcript/"),
+ "cint22": ("CI&T full-year 2022 results", "https://www.nasdaq.com/press-release/cit-reports-strong-fourth-quarter-and-full-year-2022-results-2023-03-08"),
+ "cint25": ("CI&T full-year 2025 results, Form 6-K", "https://www.sec.gov/Archives/edgar/data/1868995/000129281426000796/cintfs4q25_6k.htm"),
+ "g22": ("Genpact Form 10-K, 2022", "https://www.sec.gov/Archives/edgar/data/1398659/000139865923000009/g-20221231.htm"),
+ "g25K": ("Genpact Form 10-K, 2025", "https://www.sec.gov/Archives/edgar/data/1398659/000139865926000004/g-20251231.htm"),
+ "fin": ("Intercom help: Fin outcomes", "https://www.intercom.com/help/en/articles/8205718-fin-ai-agent-outcomes"),
+ "zen": ("Zendesk help: automated resolution tiers", "https://support.zendesk.com/hc/en-us/articles/9570369117338-About-automated-resolution-tiers"),
+ "zenP": ("Zendesk prices, checked 16 Nov 2026 (OpenCX)", "https://www.open.cx/blog/zendesk-ai-pricing"),
+ "sf": ("Salesforce Agentforce pricing page", "https://www.salesforce.com/agentforce/pricing/"),
+ "gh": ("GitHub: Copilot is moving to usage-based billing", "https://blog.github.com/news-insights/company-news/github-copilot-is-moving-to-usage-based-billing/"),
+ "gem": ("Google Gemini API pricing page", "https://aistudio.google.com/docs/pricing"),
+ "hfs": ("HFS Research, 17 Dec 2026: define the outcome", "https://www.hfsresearch.com/research/outcome-ai-pricing-define/"),
+ "nrp": ("North Ridge Partners: how outsourcing is priced", "https://www.northridgepartners.com/content-news/ai-is-changing-the-way-outsourcing-is-bought-sold-and-priced"),
+ "meh": ("Arvind Mehrotra, practitioner post on outcome contracts", "https://www.linkedin.com/in/arvindmehrotra/"),
+ "fut": ("Future Processing: structuring an IT contract", "https://www.future-processing.com/blog/performance-based-contracting-how-to-structure-an-it-contract/"),
+}
+# firm, label, x (year position), numerator, denominator, share (only if no amounts), grade, source
+M = []
+def r(f, lab, x, n=None, d=None, s=None, g="A", src=""): M.append([f, lab, x, n, d, s if s is not None else round(100*n/d, 4), g, src])
+for lab,n,d,src in [("2018",5966,16125,"ctsh18"),("2019",6090,16783,"ctsh19"),("2020",6125,16652,"ctshK"),("2021",7337,18507,"ctshK"),("2022",8299,19428,"ctshK"),("2023",8664,19353,"ctsh25"),("2024",9028,19736,"ctsh25"),("2025",10010,21108,"ctsh25")]: r("Cognizant",lab,int(lab),n,d,src=src)
+r("Cognizant","Jan–Sep 2026",2026,8167,16558,src="ctshQ3")
+for y,s,src in [(2020,53,"infy22"),(2021,53,"infy22"),(2022,53,"infy22"),(2023,52,"infy25"),(2024,53,"infy25"),(2025,54,"infy25"),(2026,54,"infyH1")]: r("Infosys",f"FY{y}",y,s=s,src=src)
+r("Infosys","Apr–Sep 2026",2026.5,s=54,src="infyH1")
+for y,n,d,src in [(2019,343906,563433,"wit21"),(2020,362926,590600,"wit22"),(2021,372121,602855,"wit23"),(2022,454555,784761,"wit24K"),(2023,501204,898829,"wit24"),(2024,501947,893476,"wit24"),(2025,480920,888192,"wit26"),(2026,481768,919300,"wit26")]: r("Wipro",f"FY{y}",y,n,d,src=src)
+for y,n,d,src in [(2020,23051.57,88238.25,"mph21"),(2021,24794.45,96920.37,"mph22"),(2022,32923.43,118611.20,"mph22"),(2023,41970.48,138429.83,"mph24"),(2024,42095.60,133340.05,"mph24"),(2025,45434.08,142233.68,"mph25"),(2026,70927,160101,"mph26")]: r("Mphasis",f"FY{y}",y,n,d,src=src)
+for lab,x,s,src in [("Dec 2021 qtr",2022,53.9,"cof23"),("Dec 2022 qtr",2023,50.4,"cof23"),("Dec 2023 qtr",2024,51.0,"cof24"),("Dec 2024 qtr",2025,45.4,"cof26"),("Dec 2025 qtr",2026,46.9,"cof26"),("Sep 2026 qtr",2026.7,40.5,"cof27")]: r("Coforge",lab,x,s=s,src=src)
+for y,n,d,src in [(2022,174884,261087,"ltm23"),(2023,219346,331830,"ltm23"),(2024,234224+9062,355170,"ltm25"),(2025,264207+7793,380081,"ltm26"),(2026,291906+16396,423076,"ltm26")]: r("LTM",f"FY{y}",y,n,d,src=src)  # fixed price, maintenance, products: one line until fiscal 2023
+r("Globant","2018",2018,s=17.4,src="glob20")
+for y,n,d,src in [(2019,106386,659325,"glob20"),(2020,107033,814139,"glob21"),(2021,218846,1297078,"glob21")]: r("Globant",str(y),y,n,d,src=src)
+r("Globant","2022",2022,273344,1780243,src="glob24")
+for y,n,d in [(2023,383867,2095939),(2024,606860,2415689),(2025,686358,2454877)]: r("Globant",str(y),y,n,d,src="glob25")
+for y,n,d,src in [(2020,352012,2659478,"epam20"),(2021,529396,3758144,"epamK"),(2022,560467,4824698,"epamK"),(2023,579230,4690540,"epam25"),(2024,797231,4727940,"epam25"),(2025,1063210,5457056,"epam25")]: r("EPAM",str(y),y,n,d,src=src)
+r("EPAM","Jul–Sep 2026",2026,315811,1426430,src="epamQ3")
+for y,n,d,src in [(2020,45184,350950,"dava22"),(2021,109214,446298,"dava22"),(2022,131900,654757,"dava22"),(2023,148496,794733,"dava24"),(2024,127425,740756,"dava24"),(2025,772255-593537,772255,"dava25")]: r("Endava",f"FY{y}",y,n,d,src=src)
+for y,n,d,src in [(2020,5705,111283,"gdyn22"),(2021,16354,211280,"gdyn22"),(2022,24566,310482,"gdyn22"),(2023,29991,312910,"gdyn25"),(2024,21460,350571,"gdyn25"),(2025,30521,411827,"gdyn25")]: r("Grid Dynamics",str(y),y,n,d,src=src)
+r("Grid Dynamics","Jan–Sep 2026",2026,23394,326558,src="gdynQ3")
+# outsourcing and stopped series (own measures, kept apart from the ten)
+for y,s in [(2016,73.0),(2017,71.8)]: r("WNS (billed by headcount)",f"FY{y}",y,s=s,src="wns18")
+for y,n,d,src in [(2018,473899,757956,"wns20"),(2019,522436,809120,"wns20"),(2020,615765,928258,"wns20"),(2021,592868,912643,"wns21"),(2022,703440,1109800,"wns22"),(2023,829330,1224262,"wns25"),(2024,942273,1323365,"wns25")]: r("WNS (billed by headcount)",f"FY{y}",y,n,d,src=src)
+for y,s in [(2025,73.5)]: r("WNS (billed by headcount)",f"FY{y}",y,s=s,src="wns25")
+for lab,x,s,src in [("Apr–Jun 2025",2025.4,46,"g25"),("Apr–Jun 2026",2026.4,50,"g26"),("Jul–Sep 2026",2026.6,55,"g26c3")]: r("Genpact (not billed by headcount)",lab,x,s=s,g="B",src=src)
+for lab,y,s,g,src in [("Mar 2018 qtr",2018,61.6,"A","hcl19"),("Mar 2019 qtr",2019,63.7,"A","hcl19"),("Mar 2020 qtr",2020,68.3,"C","hcl21b"),("Mar 2021 qtr",2021,67.7,"A","hcl22"),("Mar 2022 qtr",2022,63.6,"A","hcl22")]: r("HCLTech (managed services and fixed price)",lab,y,s=s,g=g,src=src)
+for y,s in [(2014,51.96),(2015,52.02)]: r("TCS",f"FY{y}",y,s=s,src="tcs15")
+for y,n,d in [(2023,113983,623976),(2024,126657,687414),(2025,130552,751583)]: r("CRA International (consulting reference)",f"FY{y}",y,n,d,src="cra")
+# gross margin: firm, base label, base, latest label, latest, sources, basis
+G = [
+ ["Cognizant","2022",35.9,"2025",33.7,"A","ctshAR23","ctshAR25","Before depreciation and amortisation"],
+ ["Globant","2022",37.6,"2025",35.0,"A","glob23R","glob25K","As reported under IFRS"],
+ ["EPAM","2022",round(100-100*3.287/4.824698,1),"2025",28.8,"A","epam23","epam25","Before depreciation and amortisation"],
+ ["Endava","FY2022",33.3,"FY2025",25.1,"A","dava22AR","dava25","As reported under IFRS"],
+ ["Grid Dynamics","2022",38.8,"2025",34.6,"A","gdyn23R","gdyn25","As reported under US GAAP"],
+ ["Infosys","FY2022",32.6,"FY2026",30.2,"A","infy22","infy26","As reported under IFRS"],
+ ["Wipro","FY2022",round(100*235062/790934,1),"FY2026",round(100*270048/926240,1),"B","wit22","wit26","Calculated: revenue minus cost of revenues"],
+ ["Mphasis","FY2022",27.4,"FY2026",28.4,"A","mphG22","mphG26","As the company reports it. In the year fixed price jumped, it slipped from 28.7% to 28.4%"],
+ ["Coforge","Dec 2021 qtr",32.4,"Dec 2025 qtr",32.9,"A","cof23","cof26","As the company reports it, one quarter against the same quarter four years earlier"],
+ ["CI&T","2022",36.9,"2025",33.8,"A","cint22","cint25","Adjusted gross margin, as the company reports it"],
+ ["Genpact","2022",round(100-100*2834.8/4371.172,1),"2025",36.0,"B","g22","g25K","2022 calculated from filed revenue and cost; 2025 as reported. Genpact credits operating leverage, not pricing"],
+]
+# revenue, for growth: firm, base label, base, latest label, latest, years between, unit, grade, sources, note
+W = [
+ ["Mphasis","FY2022",1593.0,"FY2026",1796.4,4,"US$ million","A","mphG22","mphG26",""],
+ ["Globant","2022",1780.243,"2025",2454.877,3,"US$ million","A","glob24","glob25",""],
+ ["EPAM","2022",4824.698,"2025",5457.056,3,"US$ million","A","epamK","epam25",""],
+ ["LTM","FY2022",round(4105.7/1.172,1),"FY2026",4760,4,"US$ million","B","ltmR23","ltmC26","2022 worked back from the company's stated 17.2% growth in the year to March 2023"],
+ ["Cognizant","2022",19428,"2025",21108,3,"US$ million","A","ctshK","ctsh25",""],
+ ["Endava","FY2022",654.757,"FY2025",772.255,3,"GBP million","A","dava22","dava25","In pounds, the currency it reports in"],
+ ["Infosys","FY2022",16311,"FY2026",20158,4,"US$ million","A","infyR22","infyR26",""],
+ ["Grid Dynamics","2022",310.482,"2025",411.827,3,"US$ million","A","gdyn22","gdyn25",""],
+ ["Wipro","FY2022",10355.9,"FY2026",10478.1,4,"US$ million","A","witR22","witR26","IT services segment"],
+ ["Coforge","Dec 2021 qtr",221.6,"Dec 2025 qtr",478.2,4,"US$ million","A","cof23","cof26","One quarter against the same quarter four years earlier. Growth includes Cigniti, which it bought"],
+]
+# the two rungs nearest to an outcome: series, period, year, share, grade, source
+U = [["WNS outcome-based",f"FY{y}",y,s,"A",src] for y,s,src in [(2011,.5,"wns12"),(2012,1.4,"wns12"),(2013,1.1,"wns15"),(2014,.9,"wns15"),(2015,1.1,"wns17"),(2016,.7,"wns17"),(2017,.3,"wns17")]]
+U += [["WNS others, with outcome-based inside",f"FY{y}",y,s,"A",src] for y,s,src in [(2018,5.8,"wns18"),(2021,5.0,"wns22"),(2022,4.6,"wns22"),(2024,4.3,"wns25"),(2025,2.5,"wns25")]]
+U += [["Cognizant per unit",str(y),y,round(100*n/d,4),"A",src] for y,n,d,src in [(2022,1950,19428,"ctshK"),(2023,1801,19353,"ctsh25"),(2024,1782,19736,"ctsh25"),(2025,1949,21108,"ctsh25")]]
+U += [["Mphasis per unit",f"FY{y}",y,s,"A",src] for y,s,src in [(2022,round(100*18924/118611,4),"mphG22"),(2023,round(100*18464/138430,4),"mphG24"),(2024,round(100*13579/133340,4),"mphG24"),(2025,10.0,"mphG26"),(2026,8.4,"mphG26")]]
+used={m[-1] for m in M}|{x for g in G for x in g[6:8]}|{x for g in W for x in g[8:10]}|{u[-1] for u in U}
+import sys; sys.path.insert(0,str(D.parent/"src")); import content as C
+def walk(o):
+    if isinstance(o,dict): o=list(o.values())
+    if isinstance(o,(list,tuple)):
+        for x in o: yield from walk(x)
+    else: yield o
+used|={x for n in ("FIRMS","COG","CLAIMS","SHOWN","TAGS","CHECKS","CALLS") for x in walk(getattr(C,n)) if isinstance(x,str)}|{"lunon","wnsDeal","wns25","cigniti"}
+S={k:v for k,v in S.items() if k in used}
+def w(name, head, rows):
+    with open(D/name,"w",newline="",encoding="utf-8") as f: c=csv.writer(f); c.writerow(head); c.writerows(rows)
+def kind(u):
+    has=lambda *a: any(x in u for x in a)
+    if has("stockanalysis","fool.com","gurufocus","marketscreener"): return "Call transcript"
+    if has("yahoo.com/technology"): return "News wire"
+    if has("dqindia","hfsresearch","northridge","linkedin","future-processing","offshore.dev","lunon","barodaetrade","open.cx"): return "Research or third party"
+    if has("sec.gov","nseindia","bseindia","sec-filings"): return "Filing"
+    return "Company document"
+w("sources.csv",["id","title","url","kind"],[[k,*v,kind(v[1])] for k,v in S.items()])
+w("contract_mix.csv",["firm","period","x","amount","total","share_pct","grade","source_id"],M)
+w("gross_margin.csv",["firm","base_period","base_pct","latest_period","latest_pct","grade","source_base","source_latest","basis"],G)
+w("revenue.csv",["firm","base_period","base","latest_period","latest","years","unit","grade","source_base","source_latest","note"],W)
+w("near_outcome.csv",["series","period","year","share_pct","grade","source_id"],U)
+print(len(S),"sources",len(M),"mix rows",len(G),"margin rows")

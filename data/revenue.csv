@@ -1,0 +1,11 @@
+firm,base_period,base,latest_period,latest,years,unit,grade,source_base,source_latest,note
+Mphasis,FY2022,1593.0,FY2026,1796.4,4,US$ million,A,mphG22,mphG26,
+Globant,2022,1780.243,2025,2454.877,3,US$ million,A,glob24,glob25,
+EPAM,2022,4824.698,2025,5457.056,3,US$ million,A,epamK,epam25,
+LTM,FY2022,3503.2,FY2026,4760,4,US$ million,B,ltmR23,ltmC26,2022 worked back from the company's stated 17.2% growth in the year to March 2023
+Cognizant,2022,19428,2025,21108,3,US$ million,A,ctshK,ctsh25,
+Endava,FY2022,654.757,FY2025,772.255,3,GBP million,A,dava22,dava25,"In pounds, the currency it reports in"
+Infosys,FY2022,16311,FY2026,20158,4,US$ million,A,infyR22,infyR26,
+Grid Dynamics,2022,310.482,2025,411.827,3,US$ million,A,gdyn22,gdyn25,
+Wipro,FY2022,10355.9,FY2026,10478.1,4,US$ million,A,witR22,witR26,IT services segment
+Coforge,Dec 2021 qtr,221.6,Dec 2025 qtr,478.2,4,US$ million,A,cof23,cof26,"One quarter against the same quarter four years earlier. Growth includes Cigniti, which it bought"

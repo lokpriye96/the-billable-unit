@@ -1,0 +1,12 @@
+firm,base_period,base_pct,latest_period,latest_pct,grade,source_base,source_latest,basis
+Cognizant,2022,35.9,2025,33.7,A,ctshAR23,ctshAR25,Before depreciation and amortisation
+Globant,2022,37.6,2025,35.0,A,glob23R,glob25K,As reported under IFRS
+EPAM,2022,31.9,2025,28.8,A,epam23,epam25,Before depreciation and amortisation
+Endava,FY2022,33.3,FY2025,25.1,A,dava22AR,dava25,As reported under IFRS
+Grid Dynamics,2022,38.8,2025,34.6,A,gdyn23R,gdyn25,As reported under US GAAP
+Infosys,FY2022,32.6,FY2026,30.2,A,infy22,infy26,As reported under IFRS
+Wipro,FY2022,29.7,FY2026,29.2,B,wit22,wit26,Calculated: revenue minus cost of revenues
+Mphasis,FY2022,27.4,FY2026,28.4,A,mphG22,mphG26,"As the company reports it. In the year fixed price jumped, it slipped from 28.7% to 28.4%"
+Coforge,Dec 2021 qtr,32.4,Dec 2025 qtr,32.9,A,cof23,cof26,"As the company reports it, one quarter against the same quarter four years earlier"
+CI&T,2022,36.9,2025,33.8,A,cint22,cint25,"Adjusted gross margin, as the company reports it"
+Genpact,2022,35.1,2025,36.0,B,g22,g25K,"2022 calculated from filed revenue and cost; 2025 as reported. Genpact credits operating leverage, not pricing"

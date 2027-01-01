@@ -1,0 +1,63 @@
+"""Words, claims and judgement, kept apart from the filed numbers. s = source ids. Every fact lives in one place only."""
+FIRMS = {  # kind, short note, sources, judgement call index
+ "Mphasis": ("IT services, India", "Fixed price only. Per-transaction work is a separate line.", ["mph26"], None),
+ "Globant": ("Software engineering, Latin America and US", "Fixed price as filed.", ["glob25"], 2),
+ "EPAM": ("Software engineering, US", "Fixed price as filed.", ["epam25","epamQ3"], 1),
+ "Cognizant": ("IT services, US", "Fixed price only. Per-transaction work is a separate line.", ["ctshQ3"], 0),
+ "LTM": ("IT services, India", "The line is everything not billed by the hour, maintenance included.", ["ltm23","ltm26"], None),
+ "Endava": ("Software engineering, UK", "The line stops at June 2025.", ["dava25","davaR"], 4),
+ "Infosys": ("IT services, India", "Filed in whole percentages, so small moves stay hidden.", ["infyH1"], None),
+ "Grid Dynamics": ("Software engineering, US", "Share of hourly plus fixed-fee revenue.", ["gdyn25","gdynQ3"], None),
+ "Wipro": ("IT services, India", "Fixed price and volume work share one line. Capco, bought in 2021, is a consulting firm.", ["wit26","capco"], 3),
+ "Coforge": ("IT services, India", "The latest quarter includes Encora, added from 1 May 2026. Choose Last full year to leave it out.", ["cof27","encora"], 3),
+}
+COG = [  # who, when, parts, tap-for-detail, grade, sources
+ ("The CEO","18 May 2026",[["fixed",50],["outcome",10],["unstated",40]],"He said the mix is 50% fixed price and 10% outcome-based. He did not say what the total is, so it may not be revenue.","B",["ctshJPM"]),
+ ("The CEO, again","29 Oct 2026",[["both",58],["unstated",42]],"On the results call he put fixed price and transaction work together, at nearly 58% of revenue.","B",["ctshCall"]),
+ ("The CFO","12 Nov 2026",[["both",58],["tiny",1],["unstated",41]],"He confirmed 58% as fixed price and called outcome-based a \u201cvery tiny percentage\u201d. The 58% matches fixed price plus transaction work in the filing.","B",["ctshBMO"]),
+ ("The filing","Jan\u2013Sep 2026",[["fixed",49.3],["trans",8.9],["tm",41.8]],"Three lines that add to 100%. None is called outcome.","A",["ctshQ3"]),
+]
+CLAIMS = [  # firm, date, claim, status, due, visual, tap-for-detail, sources, type of source
+ dict(f="CI&T",d="11 Aug 2026",c="Gross margin will keep improving",st="Kept so far",due="",v=["two",32.4,36.6,"Apr\u2013Jun","Jul\u2013Sep"],t="The CFO said it would improve over the coming quarters. Adjusted gross margin rose in the first one. The company credits its new ways of charging; the filing does not separate that effect.",s=["cintQ2","cint"],k="Call transcript and company filing"),
+ dict(f="Genpact",d="5 Nov 2026",c="2026 gross margin of about 36.9%",st="Open",due="Feb 2027",v=["target",36.9,38.0,"target","Jul\u2013Sep"],t="July to September came in above the full-year target. The year is graded when annual results arrive.",s=["g26q3","g26q"],k="Company filings"),
+ dict(f="Globant",d="19 Nov 2026",c="AI Pods above $130M a year by December",st="Open",due="Feb 2027",v=["progress",106.6,130],t="AI Pods are Globant's subscription to AI-led teams. The figure is a yearly run rate based on July to September 2026.",s=["globQ3"],k="Company filing"),
+ dict(f="Coforge",d="23 Oct 2026",c="AI savings will show in January\u2013March margins",st="Open",due="May 2027",v=["wait"],t="The CFO said AI savings in fixed-price contracts will start to show in margins for the quarter ending March 2027.",s=["cofCall"],k="Call transcript"),
+ dict(f="Mphasis",d="27 May 2026",c="Outcome-based deals drove the jump in fixed price",st="Partly shown",due="",v=["hidden",31.9,44.3],t="Fixed price did jump in the year to March 2026. How much of it depends on an outcome is not filed.",s=["mphCFO","mph26"],k="Company documents"),
+ dict(f="TCS",d="20 Aug 2026",c="About 80% of business-services contracts use outcome measures",st="Cannot be tested",due="",v=["rings",80],t="The CEO told Reuters this about finance, HR and other business services. Recent accounts do not split revenue by contract type, so there is nothing to set it against.",s=["tcsR","tcs26"],k="News wire (Reuters) and company accounts"),
+]
+SHOWN = [  # firm, group, last figure, note, sources
+ ("Cognizant","files","","",["ctshQ3"]),("Coforge","files","","",["cof27"]),("Endava","files","","",["dava25"]),("EPAM","files","","",["epamQ3"]),("Globant","files","","",["glob25"]),
+ ("Grid Dynamics","files","","",["gdyn25"]),("Infosys","files","","",["infyH1"]),("LTM","files","","",["ltm26"]),("Mphasis","files","","",["mph26"]),("Wipro","files","","",["wit26"]),
+ ("TCS","stopped","52.0% fixed price, year to March 2015","Recent accounts split revenue by service, industry and country only.",["tcs15","tcs26"]),
+ ("HCLTech","stopped","63.6% managed services and fixed price, March 2022 quarter","The table was gone by the October 2022 release, before ChatGPT launched, and is not in the April 2026 release.",["hcl22","hclO22","hcl26"]),
+ ("Accenture","bookings","Over 65% fixed price, September to November 2026","That is a share of bookings, not revenue, and it includes outcome-based work without separating it.",["acn"]),
+ ("Capgemini","none","","Its 2025 accounts describe the types of contract it signs but give no amounts.",["cap25"]),
+ ("Tech Mahindra","none","","Its 2025-26 annual report splits revenue by service and industry, not by contract.",["tm26"]),
+]
+LADDER = [("Effort","Hours or people"),("Scope","An agreed piece of work"),("Access","A seat or licence"),("Usage","Minutes, actions, credits"),("Output","Something finished"),("Outcome","The client's own result")]
+TAGS = [  # name, label on the tag, price, step, catch, grade, sources
+ ("GitHub Copilot","per user","$19",2,"The seat comes with credits. Since 1 June 2026 heavy use costs extra.","B",["gh"]),
+ ("Intercom Fin","per \u201coutcome\u201d","$0.99",4,"If the customer goes quiet after an answer, it still counts.","B",["fin"]),
+ ("Gemini Live Duplex 1","per minute","$0.09",3,"Silence is billed while the line is open.","B",["gem"]),
+ ("Zendesk AI agents","per resolution","$1.50",4,"Since 18 May 2026 a second AI check must confirm the request was solved. $2.00 without a commitment.","C",["zen","zenP"]),
+ ("Maximus","\u201cperformance-based\u201d","57%",4,"The share of its revenue paid this way: mostly calls, assessments and enrolments. Some job-placement contracts do pay on results.","A",["mms"]),
+ ("Salesforce Agentforce","per action","$0.10",3,"The same page also sells $2 a conversation and $5 a user.","B",["sf"]),
+]
+READY = [(68,"expect to sign an outcome-linked AI contract within 12 months"),(19,"have redesigned how they buy"),(13,"have one company-wide way to judge AI proposals")]
+CHECKS = [  # key, question, options, why, sources
+ ("counts","What does the meter count?",["Hours","Usage","Finished units","Client's own result"],"Only the last one is an outcome. The rest are fair prices, but for something else.",[]),
+ ("risk","Does the fee fall if the result is missed?",["Yes","No"],"Put only part of the fee at risk. One source suggests 10% to 30%; full risk on a short job scares good vendors away.",["fut","off"]),
+ ("judge","Who confirms the result?",["Client or third party","Vendor"],"A vendor should not mark its own work.",["hfs","off"]),
+ ("base","Was the starting point measured first?",["Yes","No"],"Without it, nobody can prove what changed.",["hfs","off","nrp"]),
+ ("dep","Are the client's duties written down?",["Yes","No"],"Late data or approvals can sink a fair deal.",["meh","fut","off"]),
+ ("exit","Is there a review or exit point?",["Yes","No"],"Agree at the start what happens after repeated misses.",["hfs","off"]),
+]
+CALLS = [  # tab, question, options, index of the call, headline, why, what would change it, chart
+ dict(k="Cognizant",q="Did AI cause Cognizant's rise?",o=["Yes","Not proven","No"],a=1,h="Not proven. It was already climbing.",w="Almost the same gain in the four years before 2022 as in the time since.",x="A filing or a client saying AI changed the contract.",g="pace",s=["ctsh18","ctshK","ctshQ3"]),
+ dict(k="EPAM",q="Did EPAM earn its rise, or buy it?",o=["Earned it","Bought it","Depends on the year"],a=2,h="2024 was earned. 2025 cannot be split.",w="The orange bar assumes every acquired dollar was fixed price. 2024 still beats the year before. 2025 does not clear the same test. The 2026 rise came after those deals.",x="EPAM splitting acquired revenue by contract type.",g="worst",s=["epam25","epamQ3"]),
+ dict(k="Globant",q="Is Globant's 2024 jump real?",o=["Yes","No","Leave it open"],a=2,h="Left open.",w="Two companies bought just before the jump counted for a full year in 2024.",x="Revenue by contract type for the companies it bought.",g="deals",s=["glob25","gut","iteris"]),
+ dict(k="Wipro, Coforge",q="Did AI push these two down?",o=["Yes","No sign of it"],a=1,h="No sign of it. The fall came first.",w="Both were falling before AI could touch a contract. Wipro's first drop also includes a change in what it counts.",x="A rise after 2026, as AI contracts reach revenue.",g="before",s=["wit23","wit24K","cof23"]),
+ dict(k="Endava",q="How far can Endava's numbers be used?",o=["All of them","To June 2025","Not at all"],a=1,h="To June 2025, and no further.",w="The company has said later accounts will be restated.",x="The restated accounts.",g="stop",s=["dava25","davaR"]),
+ dict(k="The big one",q="Does more fixed price mean outcome pricing?",o=["Yes","No"],a=1,h="No. It can even hide it.",w="Outcome work sits inside other lines, so the same number can mean two different deals.",x="Any large vendor filing outcome work as its own line.",g="files",s=["ctshQ3","acn"]),
+]
+ROLES = [("I buy","Write the AI saving into the renewal clause now.","Test a renewal date","verdict","sim"),("I sell","File outcome work as its own number.","See who shows theirs","said","who"),("I set prices","Ask what is counted before what it costs.","See what prices count","meter","ladder")]
