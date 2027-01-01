@@ -5,6 +5,7 @@ R=pathlib.Path(__file__).resolve().parents[1]; U="file://"+str(R/"docs/index.htm
 def shot(pg,n):
     pg.evaluate("document.querySelector('nav').style.position='static'"); pg.screenshot(path=O/f"{n}.png",full_page=True); pg.evaluate("document.querySelector('nav').style.position=''")
 CLASH="""()=>['#pGr','#pGm'].flatMap(i=>{const b=[...document.querySelectorAll(i+' [data-f]')].flatMap(g=>{const t=g.querySelector('text').getBoundingClientRect(),c=g.querySelectorAll('circle')[1].getBoundingClientRect();return[[g.dataset.f,'name',t],[g.dataset.f,'dot',c]]}).concat([...document.querySelectorAll(i+' svg text')].filter(e=>!e.closest('[data-f]')).map(e=>[e.textContent,'axis text',e.getBoundingClientRect()])),o=[];b.forEach((a,n)=>b.slice(n+1).forEach(c=>{if(a[0]!==c[0]&&a[2].left<c[2].right-1&&c[2].left<a[2].right-1&&a[2].top+3<c[2].bottom-3&&c[2].top+3<a[2].bottom-3)o.push(i+' '+a[0]+' '+a[1]+' / '+c[0]+' '+c[1])}));return o})"""
+TEXT="""()=>{const o=[];document.querySelectorAll('#case svg').forEach(s=>{const sb=s.getBoundingClientRect(),t=[...s.querySelectorAll('text')].filter(e=>e.textContent.trim()).map(e=>[e.textContent,e.getBoundingClientRect()]);t.forEach((a,i)=>{if(a[1].left<sb.left-2||a[1].right>sb.right+2)o.push('outside: '+a[0]);t.slice(i+1).forEach(c=>{if(a[1].left<c[1].right-1&&c[1].left<a[1].right-1&&a[1].top+3<c[1].bottom-3&&c[1].top+3<a[1].bottom-3)o.push('touch: '+a[0]+' / '+c[0])})})});return o}"""
 with sync_playwright() as p:
     b=p.chromium.launch(executable_path="/usr/bin/google-chrome",args=["--no-sandbox"]); bad=[]
     for name,w,h,dark in [("d",1280,900,0),("m",375,800,0),("k",1280,900,1)]:
@@ -34,4 +35,22 @@ with sync_playwright() as p:
             pg=b.new_page(viewport={"width":w,"height":800}); pg.goto(U)
             if font: pg.add_style_tag(content="body,body *{font-family:"+font+"!important}")
             pg.wait_for_timeout(300); c=pg.evaluate(CLASH); print(w,"wide font," if font else "usual font,","labels that collide:",c); bad+=c; pg.close()
+    for w,h in ((360,660),(1280,800)):   # from the bottom of any tab, the next tab opens at its start
+        pg=b.new_page(viewport={"width":w,"height":h}); pg.goto(U); pg.wait_for_timeout(200)
+        for how in ("tab","link","key"):
+            pg.click("#t-verdict"); pg.evaluate("scrollTo(0,0)")
+            for a,c in (("verdict","said"),("said","meter"),("meter","ground")):
+                pg.evaluate("scrollTo(0,document.documentElement.scrollHeight)"); pg.wait_for_timeout(100)
+                if how=="tab": pg.click("#t-"+c)
+                elif how=="link": pg.click(f"#{a} [data-go={c}]")
+                else: pg.evaluate("a=>document.querySelector('#t-'+a).focus({preventScroll:true})",a); pg.keyboard.press("ArrowRight")
+                pg.wait_for_timeout(150); d=pg.evaluate("c=>Math.round(document.querySelector('#'+c).getBoundingClientRect().top-document.querySelector('nav').getBoundingClientRect().bottom)",c)
+                if not -2<=d<=60: bad.append("tab start"); print(w,how,c,"opens",d,"px from its start")
+        print(w,"tabs open at their start: checked"); pg.close()
+    for w,font in ((w,f) for w in (320,360,412) for f in ("Inter,Roboto,Arial","Arial,'Liberation Sans'")):   # the six case charts in phone-like fonts: no text touches or leaves the chart
+        pg=b.new_page(viewport={"width":w,"height":740}); pg.goto(U); pg.add_style_tag(content="body,body *{font-family:"+font+",sans-serif!important}"); pg.click("#t-ground")
+        for i in range(6):
+            pg.evaluate("i=>{cur=i;kase()}",i); pg.wait_for_timeout(80); c=pg.evaluate(TEXT); bad+=c
+            if c: print(w,"case",i+1,c)
+        print(w,"case charts: checked"); pg.close()
     b.close(); sys.exit(1 if bad else 0)
