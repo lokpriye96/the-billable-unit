@@ -76,6 +76,7 @@ with sync_playwright() as p:
         cost=fee*.7; new=cost*(1-cut/100); P={"Paid by the hour":[fee*(1-cut/100)]*5,"Fixed price":[fee-(cost-new)*back/100 if ren<5 and y>ren else fee for y in range(1,6)],"Shared saving":[fee-(cost-new)/2]*5}
         return {k:(sum(fee-x for x in v),sum(x-new-(fee-cost) for x in v)) for k,v in P.items()}
     V=lambda s:float(s.replace("\u2212","-").strip("M").replace("$",""))
+    pg.evaluate("document.querySelector('#ctl details').open=true")
     for ren in range(1,6):
         pg.click(f'#ctl [data-y="{ren}"]')
         for fee,cut,back in((8,25,60),(2,5,0),(40,50,100),(13,30,20)):
@@ -84,8 +85,17 @@ with sync_playwright() as p:
             for name,c,v in pg.eval_on_selector_all("#deals .deal","e=>e.map(d=>[d.querySelector('h3').textContent,...[...d.querySelectorAll('.two b')].map(x=>x.textContent)])"): t(abs(V(c)-L[name][0])<.0501 and abs(V(v)-L[name][1])<.0501,("calculator",ren,fee,cut,back,name,c,v,L[name]))
     # "Last full year" shows no part-year period
     pg.click('#segP [data-v="full"]'); pg.wait_for_timeout(200); q=pg.inner_text("#hero"); t(not re.search(r"(Jan|Apr|Jul|Sep)\b|qtr",q) and "not the whole market" in q,"full-year view"); pg.click('#segP [data-v="latest"]'); pg.wait_for_timeout(200); t("Jul\u2013Sep 2026" in pg.inner_text("#hero"),"latest view names its months")
+    # one dot per firm in each chart, placed where the data says; the people rows and the grid of squares show the filed shares
+    for i,k,n in(("#pGr","r",10),("#pGm","gm",9)):
+        dots=pg.eval_on_selector_all(i+" [data-f]","e=>e.map(g=>{const c=g.querySelectorAll('circle')[1];return[g.dataset.f,+c.getAttribute('cx'),+c.getAttribute('cy')]})"); t(len(dots)==n,(i,len(dots)))
+        v={x["f"]:x for x in G}; X=[(v[f]["m"],x) for f,x,y in dots]; Y=[(v[f][k],y) for f,x,y in dots]; fit=lambda P:(P[0][1]-P[1][1])/(P[0][0]-P[1][0])
+        for P in(X,Y): a=fit(P); t(all(abs(P[0][1]+a*(q-P[0][0])-z)<.2 for q,z in P),("dot position",i,k))
+    pg.click("#t-said"); pg.wait_for_timeout(200); w=pg.eval_on_selector_all("#pBpo clipPath rect","e=>e.map(x=>+x.getAttribute('width')/2.4)"); t([round(x,1) for x in w]==[round(s("WNS (billed by headcount)","FY2022"),1),73.5,54.0,45.0],("people rows",w)); t("10.1 points more" in pg.inner_text("#pBpo") and round(s("WNS (billed by headcount)","FY2025")-s("WNS (billed by headcount)","FY2022"),1)==10.1,"WNS change")
+    t(pg.eval_on_selector_all("#cog button .qb i","e=>e.map(x=>parseFloat(x.style.width))")==[50,10,58,58,49.3],"Cognizant bars"); t(pg.inner_text("#who h2")=="Ten firms let you check. Five don\'t." and [sum(x[1]=="files" for x in D["shown"]),sum(x[1]!="files" for x in D["shown"])]==[10,5],"who lets you check")
+    pg.click("#t-ground"); t((pg.locator("#dots i.on").count(),pg.locator("#dots i").count())==(10,17) and "10 of 17" in pg.inner_text("#ground"),"comment count"); pg.click("#cntB"); z3=[int(v) for v in re.findall(r"^(\d+)$",pg.inner_text("dialog[open] dl"),re.M)]; t(z3==[10,1,6] and sum(z3)==17,("how the comments were counted",z3)); pg.keyboard.press("Escape"); t(pg.eval_on_selector_all("#ground a.lk","e=>e.map(a=>a.href.match(/activity:(\\d+)/)[1])")==["7540770381884801024","7543671948434911232"],"links to the two posts"); pg.click("#t-said")
+    st=[c["st"] for c in D["claims"]]; t("Six claims, graded. One has held up so far." in pg.inner_text("#said") and st.count("Kept so far")==1 and len(st)==6,"claims headline")
     b.close()
 for w in("market-wide","one step below","one step short","per finished item","pay per unit"): t(w not in h.lower() and w not in rd.lower(),w)
-for f in("73.5%","28.8%","26.5%","49.0%","under 45%","8.9%","49.3%","$106.6M","44.3%","32.4%","$0.99","$1.50","$0.09","57%","8 of 12","15.7%","61.7%","−8.2","non-linear","Encora","Maximus","Zendesk","TCS","CI&T, 11","11 Aug","19 Nov","Capgemini","expect to sign","1.4%","McKinsey","KPIT","fastest grower","16.0"):
+for f in("73.5%","28.8%","26.5%","49.0%","under 45%","8.9%","49.3%","$106.6M","44.3%","32.4%","$0.99","$1.50","$0.09","57%","10 of 17","15.7%","61.7%","−8.2","non-linear","Encora","Maximus","Zendesk","TCS","CI&T, 11","11 Aug","19 Nov","Capgemini","expect to sign","1.4%","McKinsey","KPIT","fastest grower","16.0"):
     n=[x for x in T if f in T[x]]; t(len(n)<=1,(f,n))
 print(ok,"checks passed;",len(D["rows"]),"shares,",len(D["src"]),"sources; words per tab",{x:len(T[x].split()) for x in("verdict","said","meter")})

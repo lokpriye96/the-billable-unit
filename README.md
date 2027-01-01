@@ -24,8 +24,10 @@ Independent research on public data by Utkarsh Saxena. Ten IT services firms, 20
 
 ## What you can do on the page
 
+- Start with one picture of why the contract decides who gains from AI.
 - Guess first, then see what the filings show.
 - Move the cut-off and watch the verdict change.
+- See, one dot per firm, whether a bigger move paid off.
 - Change a contract and see who keeps the saving.
 - Place five real AI price tags by what they charge for.
 - Test any deal: outcome contract, or only the label?
