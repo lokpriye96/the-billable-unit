@@ -101,6 +101,7 @@ S = {  # id: (title, url)
  "wns20": ("WNS Form 20-F, fiscal 2020", "https://www.sec.gov/Archives/edgar/data/1356570/000119312520131094/Financial_Report.xlsx"),
  "wns21": ("WNS Form 20-F, fiscal 2021", "https://www.sec.gov/Archives/edgar/data/1356570/000119312521161742/Financial_Report.xlsx"),
  "wns25": ("WNS Form 10-K, fiscal 2025", "https://www.sec.gov/Archives/edgar/data/1356570/000119312525118506/d897405d10k.htm"),
+ "wnsDeck": ("Capgemini slides on buying WNS, 7 Jul 2025", "https://investors.capgemini.com/en/file/29174?download=1"),
  "wnsDeal": ("Capgemini press release on buying WNS, 7 Jul 2025", "https://www.capgemini.com/at-de/wp-content/uploads/sites/11/2025/07/Capgemini_-_2025-07-07_-_Capgemini_to_acquire_WNS_to_create_a_global_leader_in_Intelligent_Operations.pdf"),
  "lunon": ("Lunon: the pricing unit moves first (Sep 2026)", "https://lunon.ai/insights/from-ai-pilot-to-operating-system"),
  "g25": ("Genpact Q2 2025 earnings call", "https://www.marketscreener.com/news/genpact-q2-fy25-earnings-call-transcript-ce7c5edddb88f523"),
@@ -195,11 +196,11 @@ W = [
  ["Wipro","FY2022",10355.9,"FY2026",10478.1,4,"US$ million","A","witR22","witR26","IT services segment"],
  ["Coforge","FY2022",866.5,"FY2026",1870.3,4,"US$ million","A","cofF22","cofF26","Growth includes Cigniti, which it bought"],
 ]
-# the two rungs nearest to an outcome: series, period, year, share, grade, source
+# outcome-based and transaction-based revenue, in each company's own words: series, period, year, share, grade, source
 U = [["WNS outcome-based",f"FY{y}",y,s,"A",src] for y,s,src in [(2011,.5,"wns12"),(2012,1.4,"wns12"),(2013,1.1,"wns15"),(2014,.9,"wns15"),(2015,1.1,"wns17"),(2016,.7,"wns17"),(2017,.3,"wns17")]]
 U += [["WNS others, with outcome-based inside",f"FY{y}",y,s,"A",src] for y,s,src in [(2018,5.8,"wns18"),(2021,5.0,"wns22"),(2022,4.6,"wns22"),(2024,round(100*55970/1323365,1),"wns25"),(2025,round(100*33947/1314942,1),"wns25")]]
-U += [["Cognizant per unit",str(y),y,round(100*n/d,4),"A",src] for y,n,d,src in [(2022,1950,19428,"ctshK"),(2023,1801,19353,"ctsh25"),(2024,1782,19736,"ctsh25"),(2025,1949,21108,"ctsh25")]]
-U += [["Mphasis per unit",f"FY{y}",y,s,"A",src] for y,s,src in [(2022,round(100*18924/118611,4),"mphG22"),(2023,round(100*18464/138430,4),"mphG24"),(2024,round(100*13579/133340,4),"mphG24"),(2025,10.0,"mphG26"),(2026,8.4,"mphG26")]]
+U += [["Cognizant transaction or volume-based",str(y),y,round(100*n/d,4),"A",src] for y,n,d,src in [(2022,1950,19428,"ctshK"),(2023,1801,19353,"ctsh25"),(2024,1782,19736,"ctsh25"),(2025,1949,21108,"ctsh25")]]
+U += [["Mphasis transaction-based",f"FY{y}",y,s,"A",src] for y,s,src in [(2022,round(100*18924/118611,4),"mphG22"),(2023,round(100*18464/138430,4),"mphG24"),(2024,round(100*13579/133340,4),"mphG24"),(2025,10.0,"mphG26"),(2026,8.4,"mphG26")]]
 # four more firms that publish the split, added to test whether the ten were a lucky pick: firm, kind, FY2022 share, FY2026 share, FY2022 and FY2026 revenue in US$ million, grade, sources, note
 X = [
  ["KPIT","Automotive software, India",55.2,65.4,328.3,724.8,"A","kpit22","kpit26","It fell to 47.4% in the year to March 2023 before it rose."],
@@ -214,7 +215,7 @@ def walk(o):
     if isinstance(o,(list,tuple)):
         for x in o: yield from walk(x)
     else: yield o
-used|={x for n in ("FIRMS","COG","CLAIMS","SHOWN","TAGS","CHECKS","CALLS") for x in walk(getattr(C,n)) if isinstance(x,str)}|{"lunon","wnsDeal","wns25","cigniti","mck","hfsS","cofQ2","cofAR22","cofAR26"}
+used|={x for n in ("FIRMS","COG","CLAIMS","SHOWN","TAGS","APART","CHECKS","CALLS") for x in walk(getattr(C,n)) if isinstance(x,str)}|{"lunon","wnsDeal","wns25","cigniti","mck","hfsS","wnsDeck","cofQ2","cofAR22","cofAR26"}
 S={k:v for k,v in S.items() if k in used}
 def w(name, head, rows):
     with open(D/name,"w",newline="",encoding="utf-8") as f: c=csv.writer(f); c.writerow(head); c.writerows(rows)
@@ -226,14 +227,15 @@ def kind(u):
     if has("sec.gov","nseindia","bseindia","sec-filings"): return "Filing"
     return "Company document"
 host=lambda u: re.sub(r"^www\.","",u.split("/")[2])
-w("sources.csv",["id","title","url","kind","published_on"],[[k,*v,kind(v[1]),host(v[1])] for k,v in S.items()])
+w("sources.csv",["id","title","url","kind","publisher_site"],[[k,*v,kind(v[1]),host(v[1])] for k,v in S.items()])
 # the quarter Coforge first counted Cigniti: fixed price, % of revenue
 w("coforge_cigniti.csv",["period","scope","fixed_price_pct","source_id"],[["Jun 2024 qtr","as reported",50.4,"cofQ2"],["Sep 2024 qtr","with Cigniti",42.5,"cofQ2"],["Sep 2024 qtr","without Cigniti",49.0,"cofQ2"]])
-# WNS, fiscal 2025 report: what the text says against what its own revenue table gives, US$ thousand
-w("wns_two_numbers.csv",["fiscal_year","billed_by_headcount","revenue","not_by_headcount_pct","stated_non_linear_pct","source_id"],[[2024,942273,1323365,round(100*(1-942273/1323365),1),"","wns25"],[2025,966205,1314942,round(100*(1-966205/1314942),1),28.8,"wns25"]])
-w("contract_mix.csv",["firm","period","x","amount","total","share_pct","grade","source_id"],M)
+# WNS: three figures for one year. Amounts in US$ thousand, from the revenue table of its fiscal 2025 report
+w("wns_three_numbers.csv",["where","fiscal_year","pct","words_in_the_source","how","billed_by_headcount","revenue","source_id"],[["report text",2025,28.8,"non-linear pricing models","stated by WNS","","","wns25"],*[["report table",y,round(100*(1-a/b),1),"all revenue not billed by full-time equivalent","calculated here: 1 minus headcount revenue / total",a,b,"wns25"] for y,a,b in((2025,966205,1314942),(2024,942273,1323365))],["Capgemini slides",2025,24,"non-FTE-based revenue","stated by Capgemini, no calculation given","","","wnsDeck"]])
+how=lambda m:"calculated: amount / total" if m[3] not in("",None) and m[4] not in("",None) else {"A":"percentage filed or reported by the company","B":"said by management","C":"third party"}[m[6]]
+w("contract_mix.csv",["firm","period","x","amount","total","share_pct","grade","source_id","unit","measure","how"],[[*m,C.UNIT.get(m[0],"") if m[3] not in("",None) else "",C.MEAS.get(m[0],"Fixed price" if m[0] in C.FIRMS or m[0]=="TCS" else re.sub(r".*\((.*)\)",r"\1",m[0])),how(m)] for m in M])
 w("gross_margin.csv",["firm","base_period","base_pct","latest_period","latest_pct","grade","source_base","source_latest","basis"],G)
 w("revenue.csv",["firm","base_period","base","latest_period","latest","years","unit","grade","source_base","source_latest","note"],W)
 w("more_firms.csv",["firm","kind","fy2022_pct","fy2026_pct","fy2022_revenue_usd_m","fy2026_revenue_usd_m","grade","source_2022","source_2026","note"],X)
-w("near_outcome.csv",["series","period","year","share_pct","grade","source_id"],U)
+w("outcome_and_transaction.csv",["series","period","year","share_pct","grade","source_id"],U)
 print(len(S),"sources",len(M),"mix rows",len(G),"margin rows")

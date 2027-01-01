@@ -1,4 +1,4 @@
-id,title,url,kind,published_on
+id,title,url,kind,publisher_site
 mphG22,"Mphasis group overview, year to March 2022",https://www.mphasis.com/content/dam/mphasis-com/global/en/investors/financial-results/2022/q4-group-overview-mda.pdf,Company document,mphasis.com
 mphG24,"Mphasis group overview, year to March 2024",https://www.mphasis.com/content/dam/mphasis-com/global/en/investors/financial-results/2024/q4-group-overview-mda.pdf,Company document,mphasis.com
 mphG26,"Mphasis group overview, year to March 2026",https://www.mphasis.com/content/dam/mphasis-com/global/en/investors/financial-results/2026/q4-group-overview-mda.pdf,Company document,mphasis.com
@@ -92,6 +92,7 @@ gdynQ3,"Grid Dynamics Form 10-Q, September 2026",https://www.sec.gov/Archives/ed
 wns20,"WNS Form 20-F, fiscal 2020",https://www.sec.gov/Archives/edgar/data/1356570/000119312520131094/Financial_Report.xlsx,Filing,sec.gov
 wns21,"WNS Form 20-F, fiscal 2021",https://www.sec.gov/Archives/edgar/data/1356570/000119312521161742/Financial_Report.xlsx,Filing,sec.gov
 wns25,"WNS Form 10-K, fiscal 2025",https://www.sec.gov/Archives/edgar/data/1356570/000119312525118506/d897405d10k.htm,Filing,sec.gov
+wnsDeck,"Capgemini slides on buying WNS, 7 Jul 2025",https://investors.capgemini.com/en/file/29174?download=1,Company document,investors.capgemini.com
 wnsDeal,"Capgemini press release on buying WNS, 7 Jul 2025",https://www.capgemini.com/at-de/wp-content/uploads/sites/11/2025/07/Capgemini_-_2025-07-07_-_Capgemini_to_acquire_WNS_to_create_a_global_leader_in_Intelligent_Operations.pdf,Company document,capgemini.com
 lunon,Lunon: the pricing unit moves first (Sep 2026),https://lunon.ai/insights/from-ai-pilot-to-operating-system,Research or third party,lunon.ai
 g25,Genpact Q2 2025 earnings call,https://www.marketscreener.com/news/genpact-q2-fy25-earnings-call-transcript-ce7c5edddb88f523,Call transcript,marketscreener.com

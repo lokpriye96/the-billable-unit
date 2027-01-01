@@ -11,12 +11,12 @@ WNS outcome-based,FY2017,2017,0.3,A,wns17
 "WNS others, with outcome-based inside",FY2022,2022,4.6,A,wns22
 "WNS others, with outcome-based inside",FY2024,2024,4.2,A,wns25
 "WNS others, with outcome-based inside",FY2025,2025,2.6,A,wns25
-Cognizant per unit,2022,2022,10.0371,A,ctshK
-Cognizant per unit,2023,2023,9.3061,A,ctsh25
-Cognizant per unit,2024,2024,9.0292,A,ctsh25
-Cognizant per unit,2025,2025,9.2335,A,ctsh25
-Mphasis per unit,FY2022,2022,15.9547,A,mphG22
-Mphasis per unit,FY2023,2023,13.3381,A,mphG24
-Mphasis per unit,FY2024,2024,10.1837,A,mphG24
-Mphasis per unit,FY2025,2025,10.0,A,mphG26
-Mphasis per unit,FY2026,2026,8.4,A,mphG26
+Cognizant transaction or volume-based,2022,2022,10.0371,A,ctshK
+Cognizant transaction or volume-based,2023,2023,9.3061,A,ctsh25
+Cognizant transaction or volume-based,2024,2024,9.0292,A,ctsh25
+Cognizant transaction or volume-based,2025,2025,9.2335,A,ctsh25
+Mphasis transaction-based,FY2022,2022,15.9547,A,mphG22
+Mphasis transaction-based,FY2023,2023,13.3381,A,mphG24
+Mphasis transaction-based,FY2024,2024,10.1837,A,mphG24
+Mphasis transaction-based,FY2025,2025,10.0,A,mphG26
+Mphasis transaction-based,FY2026,2026,8.4,A,mphG26

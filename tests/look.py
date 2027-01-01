@@ -16,7 +16,7 @@ with sync_playwright() as p:
             pg.click("#t-"+t); pg.wait_for_timeout(200)
             if t=="meter":
                 shot(pg,name+"_meter0")
-                for i,k in [(0,2),(1,5),(2,3),(3,4),(4,4),(5,3)]: pg.click(f'#tray [data-i="{i}"]'); pg.click(f'#steps [data-k="{k}"] .hd')
+                for i,k in [(0,2),(1,5),(2,3),(3,4),(4,3)]: pg.click(f'#tray [data-i="{i}"]'); pg.click(f'#steps [data-k="{k}"] .hd')
                 for k,v in [("counts",3),("risk",0),("judge",0),("base",1),("dep",0),("exit",0)]: pg.click(f'#checks [data-k="{k}"][data-v="{v}"]')
                 pg.wait_for_timeout(700); pg.mouse.move(2,2); print(name,"tags:",pg.inner_text("#score"),"| dial:",pg.inner_text("#dialT"),"|",pg.inner_text("#dialS"))
             if t=="ground":
@@ -25,6 +25,6 @@ with sync_playwright() as p:
             pg.evaluate("document.querySelector('#tip').style.opacity=0"); shot(pg,f"{name}_{t}")
             o=pg.evaluate("document.documentElement.scrollWidth-innerWidth"); H=pg.evaluate("document.body.scrollHeight"); W=pg.evaluate("id=>document.getElementById(id).innerText.split(/\\s+/).length",t); print(name,t,"overflow",o,"height",H,"words",W); bad+=[(name,t)] if o>0 else []
         pg.click("#t-verdict"); pg.click('#sbH [data-k="r"]'); pg.click('#sbH [data-k="gm"]'); pg.click('#segP [data-v="full"]'); pg.fill("#cut","5"); print(name,"full year, cut 5:",[pg.inner_text(f"#lanes .lane:nth-child({i}) .n b") for i in (1,2,3)]); pg.click('#ctl [data-y="5"]'); pg.fill("#r-cut","40"); pg.click("#replay"); pg.wait_for_timeout(3000); shot(pg,name+"_v2")
-        for s in ["#sbR .sr","#two .chip","#sbW","#sv [data-i=\"1\"]","#sv [data-i=\"4\"]","#bMeth"]: pg.locator(s).first.click(); pg.click("#dX")
-        pg.click("#t-said"); pg.click('#pf [data-s="Open"]'); pg.click("#prom .cl"); pg.wait_for_timeout(100); pg.screenshot(path=O/f"{name}_dlg.png"); pg.click("#dX"); pg.click("#docs .doc"); pg.click("#dX"); pg.click("#t-meter"); pg.wait_for_timeout(150); pg.click("#pPast [data-i=\"1\"]"); pg.click("#dX"); pg.click("#pPast [data-i=\"cap\"]"); pg.click("#dX"); pg.click("#pastB"); pg.click("#dX"); print(name,"errors",errs); bad+=errs
+        for s in ["#sbR .sr","#two .chip","#sbW","#simW","#mo [data-i=\"1\"]","#sv [data-i=\"1\"]","#sv [data-i=\"4\"]","#bMeth"]: pg.locator(s).first.click(); pg.click("#dX")
+        pg.click("#t-said"); pg.click('#pf [data-s="Open"]'); pg.click("#prom .cl"); pg.wait_for_timeout(100); pg.screenshot(path=O/f"{name}_dlg.png"); pg.click("#dX"); pg.click("#docs .doc"); pg.click("#dX"); pg.click("#t-meter"); pg.wait_for_timeout(150); pg.click("#pPast [data-i=\"1\"]"); pg.click("#dX"); pg.click("#pPast [data-i=\"cap\"]"); pg.click("#dX"); pg.click("#pastB"); pg.click("#dX"); pg.focus("#pPast [data-i=\"1\"]"); pg.keyboard.press("Enter"); assert pg.inner_text("dialog[open] h2")=="WNS, fiscal 2012"; pg.keyboard.press("Escape"); print(name,"errors",errs); bad+=errs
     b.close(); sys.exit(1 if bad else 0)

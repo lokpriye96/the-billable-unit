@@ -12,13 +12,13 @@ Independent research on public data by Utkarsh Saxena. Ten IT services firms, 20
 
 | # | Finding | Evidence |
 |---|---|---|
-| 1 | **Not everywhere.** Since 2022, the share of revenue at a fixed price went up by 4 points or more at five of the ten, went down at two, and stayed about the same at three. Labels matter a little: of the six firms that publish a plain fixed-price figure, four went up, two stayed about the same and none went down. With four more firms added, six of fourteen went up, five stayed about the same and three went down. | `data/contract_mix.csv`, `data/more_firms.csv` |
+| 1 | **Not at every firm.** This is about these ten firms, not the whole market. Since 2022, the share of revenue at a fixed price went up by 4 points or more at five of the ten, went down at two, and stayed about the same at three. Labels matter a little: of the six firms that publish a plain fixed-price figure, four went up, two stayed about the same and none went down. With four more firms added, six of fourteen went up, five stayed about the same and three went down. | `data/contract_mix.csv`, `data/more_firms.csv` |
 | 2 | **Five went up. Three have another explanation. Two don't.** Cognizant was already rising, LTM's rise is maintenance work, and Globant had just bought two companies. That leaves EPAM in 2024 and Mphasis in the year to March 2026. The two that went down have another explanation too: Wipro was falling before ChatGPT, and Coforge fell from 50.4% to 42.5% in the quarter it added Cigniti (49.0% without it). | The page, *So is it AI?*; `data/coforge_cigniti.csv` |
 | 3 | **The firms that moved most did not clearly do better.** Ranked by pricing move, the firms show no clear link with revenue growth (−0.15) or with gross margin (−0.17). This is a comparison of ten firms, not proof. | `data/revenue.csv`, `data/gross_margin.csv` |
 | 4 | **The accounts cannot show who keeps the AI saving.** Gross margin fell at seven of the nine IT firms where it can be measured, but wages, currency and purchases move it too. | `data/gross_margin.csv` |
-| 5 | **The one outcome-pricing record I found stayed small.** WNS, an outsourcer, published its outcome-based share: 1.4% of revenue at the peak in fiscal 2012 (1.7% without repair payments), 0.3% in fiscal 2017. From fiscal 2018 it sits inside "Others", so its share can no longer be seen. | `data/near_outcome.csv` |
-| 6 | **Paying per finished item, one step below an outcome, also has a smaller share now.** From 16.0% to 8.4% of revenue at Mphasis and from 10.0% to 9.2% at Cognizant, the two of the ten that file it separately. | `data/near_outcome.csv` |
-| 7 | **One report can give two numbers.** The text of WNS's fiscal 2025 report says 28.8% of revenue came from non-linear pricing. Its own revenue table gives 26.5% not billed by headcount for that year, and 28.8% for the year before. | `data/wns_two_numbers.csv` |
+| 5 | **The one outcome-pricing record I found stayed small.** WNS, an outsourcer, published its outcome-based share: 1.4% of revenue at the peak in fiscal 2012 (1.7% without repair payments), 0.3% in fiscal 2017. From fiscal 2018 it sits inside "Others", so its share can no longer be seen. | `data/outcome_and_transaction.csv` |
+| 6 | **Transaction-based work also has a smaller share now.** Mphasis prices it per "unit of Output", and output is not the client's outcome. From 16.0% to 8.4% of revenue at Mphasis and from 10.0% to 9.2% at Cognizant, the two of the ten that file it separately. | `data/outcome_and_transaction.csv` |
+| 7 | **One company, one year, three numbers.** For fiscal 2025, the text of WNS's report says 28.8% of revenue came from non-linear pricing. The table in the same report gives 26.5% not billed by headcount. Capgemini's slides on buying WNS say 24%. They may not count the same contracts, and no explanation was found. | `data/wns_three_numbers.csv` |
 
 **So what:** do not judge a vendor's AI pricing by its fixed-price share. Ask what the price counts, whether the fee falls if the result is missed, and who confirms the result.
 
@@ -27,27 +27,28 @@ Independent research on public data by Utkarsh Saxena. Ten IT services firms, 20
 - Guess first, then see what the filings show.
 - Move the cut-off and watch the verdict change.
 - Change a contract and see who keeps the saving.
-- Place six real price tags by what they charge for.
+- Place five real AI price tags by what they charge for.
 - Test any deal: outcome contract, or only the label?
 - Vote on six close calls before reading mine.
 
 ## Method
 
-- **Four kinds of evidence, kept apart.** Filed: company accounts. Said: calls and interviews. Charged: public price pages. Ground: comments on my own posts.
+- **Four kinds of evidence, kept apart.** Filed: company accounts. Said: calls and interviews. Charged: public price pages. Ground: comments on my own posts, which are anecdotes, not proof.
 - **Grades.** A: filed or reported by the company. B: said by the company, or calculated from its numbers. C: from a third party.
 - **Starting point.** 2022 is a reference point, not a year without AI. ChatGPT launched on 30 November 2022. The page uses calendar 2022, or the year to March or June 2022. "Last full year" is twelve months for every firm.
 - **Dates.** Every company claim carries the exact date it was made and was re-checked at source on 1 January 2027.
 
-- **Why these ten.** They publish how clients pay, with a 2022 starting point and a later full year. TCS, Accenture, HCLTech and Capgemini do not. Birlasoft, Happiest Minds, KPIT and LTTS were added afterwards as a test of the choice.
+- **Why these ten.** They publish how clients pay, with a 2022 starting point and a later full year. TCS, Accenture, HCLTech and Capgemini do not. Birlasoft, Happiest Minds, KPIT and LTTS were added afterwards to test the choice. Fourteen firms are still not a sample of the whole industry.
 
 ## Limits
 
 - A rise in fixed price does not prove AI caused it, and fixed price is not outcome pricing.
 - A fixed price is how the client pays, not how revenue is counted. Grid Dynamics records even fixed-fee revenue by the hours worked.
 - The buyer survey covers 304 executives. Its "outcome-linked" contracts also include pricing on usage and shared risk.
-- Ten firms are not the whole market and can hide a weak link. Leaving out any one firm keeps the growth score between −0.43 and 0.17, and the margin score between −0.48 and 0.19.
+- Ten firms are not the whole market and can hide a weak link. Leaving out any one firm keeps the growth score between −0.43 and 0.17, and the margin score between −0.48 and 0.19. Counted per year, the scores are −0.14 and −0.27.
 - Labels differ between firms, so levels are not compared. Wipro adds volume work to fixed price. Coforge adds fixed-monthly, transaction-based and outcome-based work, and moved fixed-capacity work to its hourly line between its 2022 and 2026 accounts. LTM's line is everything not billed by the hour; its purely fixed-price work fell from 13.7% to 7.4% of revenue. Counted that way the ten read four up, three little changed, three down.
 - The 4-point cut-off is a choice. At 5 points on full-year figures the split is four up, two down, four little changed.
+- The main view gives the five Indian firms four years and the others three. With the same three years for every firm (2022 to 2025), five went up, four stayed about the same and one went down. Three of the five rose by less than 5 points.
 - Growth is as reported and includes companies bought. Wages, currency and acquisitions also move margins.
 - McKinsey says about a quarter of its fees depend on results. It is private and no accounts were found that show the split, so the claim is shown but not counted.
 - Revenue moves later than new contracts, so a shift in new deals may not show yet.

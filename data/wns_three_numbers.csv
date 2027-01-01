@@ -1,0 +1,5 @@
+where,fiscal_year,pct,words_in_the_source,how,billed_by_headcount,revenue,source_id
+report text,2025,28.8,non-linear pricing models,stated by WNS,,,wns25
+report table,2025,26.5,all revenue not billed by full-time equivalent,calculated here: 1 minus headcount revenue / total,966205,1314942,wns25
+report table,2024,28.8,all revenue not billed by full-time equivalent,calculated here: 1 minus headcount revenue / total,942273,1323365,wns25
+Capgemini slides,2025,24,non-FTE-based revenue,"stated by Capgemini, no calculation given",,,wnsDeck
