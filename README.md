@@ -58,7 +58,7 @@ Independent research on public data by Utkarsh Saxena. Ten IT services firms, 20
 |---|---|
 | `tests/test_numbers.py` | Recomputes every share, headline and score, and proves each tracked fact sits on one tab only |
 | `tests/look.py` | Uses every control at desktop and phone size, light and dark, and fails on errors or sideways scrolling |
-| `tools/check_links.py` | Opens every source link, on each change and every Monday |
+| `tools/check_links.py` | Opens every source link, on each change and every Monday. A dead page fails the check; sites that refuse robots, such as sec.gov, are listed to open by hand |
 | `tools/check_live.py` | Proves the live site serves exactly the files in `docs/`, after each publish and daily |
 
 Rebuild: `python3 src/make_data.py && python3 src/build.py && python3 tests/test_numbers.py`
@@ -73,4 +73,4 @@ Earlier work: [AI competitive intelligence tracker](https://lokpriye96.github.io
 
 ## Licence
 
-Content: [CC BY-NC-ND 4.0](LICENSE-CONTENT.md). Code: [MIT](LICENSE-CODE). Public information only. Not affiliated with any company named. Not investment, legal or contract advice.
+Content: [CC BY-NC-ND 4.0](LICENSE-CONTENT.md). Code: [MIT](LICENSE-CODE). Public information only. Independent work, not commissioned or paid for by any company named. Not investment, legal or contract advice.
