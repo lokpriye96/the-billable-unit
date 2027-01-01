@@ -44,7 +44,7 @@ for w in words: t(w not in text and w not in j,w)
 # one fact, one home: read each tab as a visitor sees it, without the full table
 from playwright.sync_api import sync_playwright
 with sync_playwright() as p:
-    b=p.chromium.launch(executable_path="/usr/bin/google-chrome",args=["--no-sandbox"]); pg=b.new_page(viewport={"width":1280,"height":900}); pg.goto("file://"+str(R/"docs/index.html")); pg.click('.gbtns [data-n="4"]'); T={}
+    b=p.chromium.launch(executable_path="/usr/bin/google-chrome",args=["--no-sandbox"]); pg=b.new_page(viewport={"width":1280,"height":900},reduced_motion="reduce"); pg.goto("file://"+str(R/"docs/index.html")); pg.click('.gbtns [data-n="4"]'); T={}
     for x in("verdict","said","meter","ground"):
         pg.click("#t-"+x); pg.wait_for_timeout(100)
         if x=="meter": pg.click("#ladB")
