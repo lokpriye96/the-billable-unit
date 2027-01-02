@@ -148,7 +148,7 @@ M = []
 def r(f, lab, x, n=None, d=None, s=None, g="A", src=""): M.append([f, lab, x, n, d, s if s is not None else round(100*n/d, 4), g, src])
 for lab,n,d,src in [("2018",5966,16125,"ctsh18"),("2019",6090,16783,"ctsh19"),("2020",6125,16652,"ctshK"),("2021",7337,18507,"ctshK"),("2022",8299,19428,"ctshK"),("2023",8664,19353,"ctsh25"),("2024",9028,19736,"ctsh25"),("2025",10010,21108,"ctsh25")]: r("Cognizant",lab,int(lab),n,d,src=src)
 r("Cognizant","Jan–Sep 2026",2026,8167,16558,src="ctshQ3")
-for y,s,src in [(2020,53,"infy22"),(2021,53,"infy22"),(2022,53,"infy22"),(2023,52,"infy25"),(2024,53,"infy25"),(2025,54,"infy25"),(2026,54,"infyH1")]: r("Infosys",f"FY{y}",y,s=s,src=src)
+for y,s,src in [(2020,53,"infy22"),(2021,53,"infy22"),(2022,53,"infy22"),(2023,52,"infy25"),(2024,53,"infy25"),(2025,54,"infy25"),(2026,54,"infy26")]: r("Infosys",f"FY{y}",y,s=s,src=src)
 r("Infosys","Apr–Sep 2026",2026.5,s=54,src="infyH1")
 for y,n,d,src in [(2019,350048,350048+221317,"wit21"),(2020,369330,369330+229220,"wit22"),(2021,379287,379287+232480,"wit23"),(2022,454555,784761,"wit24K"),(2023,501204,898829,"wit24"),(2024,501947,893476,"wit24"),(2025,480920,888192,"wit26"),(2026,481768,919300,"wit26")]: r("Wipro",f"FY{y}",y,n,d,src=src)
 for y,n,d,src in [(2020,23051.57,88238.25,"mph21"),(2021,24794.45,96920.37,"mph22"),(2022,32923.43,118611.20,"mph22"),(2023,41970.48,138429.83,"mph24"),(2024,42095.60,133340.05,"mph24"),(2025,45434.08,142233.68,"mph25"),(2026,70927,160101,"mph26")]: r("Mphasis",f"FY{y}",y,n,d,src=src)
@@ -229,15 +229,29 @@ def kind(u):
     if has("sec.gov","nseindia","bseindia","sec-filings"): return "Filing"
     return "Company document"
 host=lambda u: re.sub(r"^www\.","",u.split("/")[2])
-w("sources.csv",["id","title","url","kind","publisher_site"],[[k,*v,kind(v[1]),host(v[1])] for k,v in S.items()])
+# what each source is, the period or event it covers, and the day it was filed or published (SEC index, or the date in the title; empty when the document does not show one)
+FILED={"witR22":"2022-05-03","witR26":"2026-04-17","wns12":"2012-04-26","wns15":"2015-05-05","wns17":"2017-06-29","ctshK":"2023-02-15","ctsh25":"2026-02-12","ctshQ3":"2026-10-29","infy25":"2025-07-01","infy26":"2026-06-15","infy22":"2022-06-17","infyH1":"2026-10-28","wit21":"2021-06-09","wit22":"2022-06-09","wit23":"2023-05-24","wit24K":"2024-05-22","wns18":"2018-05-16","wns22":"2022-05-17","glob20":"2021-02-26","glob21":"2022-02-28","glob25K":"2026-02-27","globQ3":"2026-11-19","epamK":"2023-02-24","epam20":"2021-02-25","epam23":"2024-02-22","epam25":"2026-02-26","epamQ3":"2026-11-05","dava22":"2022-10-31","gdyn22":"2023-02-28","gdyn25":"2026-03-05","gdynQ3":"2026-10-30","wns20":"2020-05-01","wns21":"2021-05-14","wns25":"2025-05-13","g26q":"2026-11-06","g26q3":"2026-11-05","cra":"2026-05-29","mms":"2026-11-19","cint":"2026-11-12","capco":"2021-03-05","cint25":"2026-03-11","g22":"2023-03-01","g25K":"2026-02-26"}
+MON={m:i for i,m in enumerate("Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec".split(),1)}
+def day(t):
+    m=re.search(r"(\d{1,2}) (Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)\w* (20\d\d)",t); return f"{m[3]}-{MON[m[2]]:02d}-{int(m[1]):02d}" if m else ""
+def evidence(k,t,knd):
+    if k in("gh","fin","zen","zenP","sf","gem"): return "Public price page"
+    if k in("hfs","hfsS"): return "Analyst survey"
+    if knd=="Call transcript" or re.search(r"call transcript|earnings call|conference",t,re.I): return "Said by the company"
+    return {"Filing":"Filed by the company","Company document":"Published by the company","News report":"Reported by a news outlet"}.get(knd,"Third party")
+def covers(t):
+    m=re.search(r"(year to \w+ 20\d\d|fiscal 20\d\d|\d{1,2} \w{3,9} 20\d\d|(?:January|February|March|April|May|June|July|August|September|October|November|December) 20\d\d(?: quarter)?|Q[1-4] 20\d\d|20\d\d-\d\d|20\d\d)",t); return m[1] if m else ""
+w("sources.csv",["id","title","url","kind","publisher_site","evidence","period_or_event","published"],[[k,*v,kind(v[1]),host(v[1]),evidence(k,v[0],kind(v[1])),covers(v[0]) or ("price checked 1 January 2027" if evidence(k,v[0],kind(v[1]))=="Public price page" else "no date shown"),FILED.get(k) or day(v[0])] for k,v in S.items()])
 # Coforge by quarter, as filed, and the one quarter it also filed without Cigniti: fixed price, % of revenue
 w("coforge_cigniti.csv",["period","scope","fixed_price_pct","source_id"],[["2022-03","as filed",53.1,"cofF22"],["2023-09","as filed",49.3,"cofQ2"],["2024-06","as filed",50.4,"cofQ2"],["2024-09","as filed",42.5,"cofQ2"],["2024-09","without Cigniti",49.0,"cofQ2"],["2025-03","as filed",46.7,"cofF26"],["2025-09","as filed",45.9,"cof27"],["2026-03","as filed",46.3,"cofF26"],["2026-06","as filed",43.0,"cof27"],["2026-09","as filed",40.5,"cof27"]])
 # EPAM what-if: take out all revenue from the companies it bought, as if every dollar were fixed price. US$ thousand
 w("epam_without_purchases.csv",["year","fixed_price","revenue","bought_revenue","how","pct_without","source_id"],[[2024,797231,4727940,12200+53700+32600,"First Derivative 12.2M, NEORIS 53.7M, three other 2024 purchases 32.6M",round(100*(797231-98500)/(4727940-98500),1),"epam25"],[2025,1063210,5457056,round(.092*4727940),"9.2 points of 2025 growth came from purchases closed in late 2024, first twelve months only, so the result is an upper limit",round(100*(1063210-.092*4727940)/(5457056-.092*4727940),1),"epam25"]])
 # WNS: three figures for one year. Amounts in US$ thousand, from the revenue table of its fiscal 2025 report
-w("wns_three_numbers.csv",["where","fiscal_year","pct","words_in_the_source","how","billed_by_headcount","revenue","source_id"],[["report text",2025,28.8,"non-linear pricing models","stated by WNS","","","wns25"],*[["report table",y,round(100*(1-a/b),1),"all revenue not billed by full-time equivalent","calculated here: 1 minus headcount revenue / total",a,b,"wns25"] for y,a,b in((2025,966205,1314942),(2024,942273,1323365))],["Capgemini slides",2025,24,"non-FTE-based revenue","stated by Capgemini, no calculation given","","","wnsDeck"]])
+w("wns_three_numbers.csv",["where","fiscal_year","pct","words_in_the_source","how","billed_by_headcount","revenue","source_id"],[["report text",2025,28.8,"non-linear pricing models","stated by WNS","","","wns25"],*[["report table",y,round(100*(1-a/b),1),"all revenue not billed by full-time equivalent","calculated here: 1 minus headcount revenue / total",a,b,"wns25"] for y,a,b in((2025,966205,1314942),(2024,942273,1323365))],["report table, without repair payments",2025,23.7,"all revenue not billed by full-time equivalent, of revenue less repair payments","calculated here: 100 minus the filed 76.3","","","wns25"],["Capgemini slides",2025,24,"non-FTE-based revenue","stated by Capgemini; a footnote says its WNS revenue is revenue less repair payments","","","wnsDeck"]])
+# WNS files its headcount share on two totals: all revenue, and revenue less what it pays to car repairers. US$ million and filed percentages
+w("wns_without_repair_payments.csv",["fiscal_year","revenue_usd_m","repair_payments_usd_m","headcount_pct_of_revenue","headcount_pct_without_repair_payments","source_id"],[[2016,562.2,31.2,73.0,77.3,"wns18"],[2017,602.5,24.1,71.8,74.8,"wns18"],[2018,758.0,17.0,62.5,64.0,"wns18"],[2021,912.6,43.9,65.0,68.2,"wns22"],[2022,1109.8,83.0,63.4,68.5,"wns22"],[2024,1323.4,39.1,71.2,73.4,"wns25"],[2025,1314.9,49.4,73.5,76.3,"wns25"]])
 how=lambda m:"calculated: amount / total" if m[3] not in("",None) and m[4] not in("",None) else {"A":"percentage filed or reported by the company","B":"said by management","C":"third party"}[m[6]]
-w("contract_mix.csv",["firm","period","x","amount","total","share_pct","grade","source_id","unit","measure","how"],[[*m,C.UNIT.get(m[0],"") if m[3] not in("",None) else "",C.MEAS.get(m[0],"Fixed price" if m[0] in C.FIRMS or m[0]=="TCS" else re.sub(r".*\((.*)\)",r"\1",m[0])),how(m)] for m in M])
+w("contract_mix.csv",["firm","period","x","amount","total","share_pct","grade","source_id","unit","measure","how","line_in_latest_filing","share_of"],[[*m,C.UNIT.get(m[0],"") if m[3] not in("",None) else "",C.MEAS.get(m[0],"Fixed price" if m[0] in C.FIRMS or m[0]=="TCS" else re.sub(r".*\((.*)\)",r"\1",m[0])),how(m),C.LINE.get(m[0],""),"revenue without product sales" if m[0]=="Wipro" else "as published by the company" if m[0].startswith(("HCLTech","TCS")) else "total revenue"] for m in M])
 w("gross_margin.csv",["firm","base_period","base_pct","latest_period","latest_pct","grade","source_base","source_latest","basis"],G)
 w("revenue.csv",["firm","base_period","base","latest_period","latest","years","unit","grade","source_base","source_latest","note"],W)
 w("more_firms.csv",["firm","kind","fy2022_pct","fy2026_pct","fy2022_revenue_usd_m","fy2026_revenue_usd_m","grade","source_2022","source_2026","note"],X)
@@ -268,11 +282,11 @@ w("second_filing.csv",["firm","period","amount_or_pct","total","second_filing","
  ["Infosys", "FY2022", 53, "", "Form 20-F, fiscal 2023", "https://www.sec.gov/Archives/edgar/data/1067491/000095017023028187/infy-20230331.htm"],
  ["Infosys", "FY2023", 52, "", "Form 20-F, fiscal 2023", "https://www.sec.gov/Archives/edgar/data/1067491/000095017023028187/infy-20230331.htm"],
  ["Infosys", "FY2025", 54, "", "Form 20-F, fiscal 2026", "https://www.sec.gov/Archives/edgar/data/1067491/000119312526270520/infy-20260331.htm"],
- ["Infosys", "FY2026", 54, "", "Form 20-F, fiscal 2026", "https://www.sec.gov/Archives/edgar/data/1067491/000119312526270520/infy-20260331.htm"],
+ ["Infosys", "FY2026", 54, "", "Form 6-K, April 2026", "https://www.sec.gov/Archives/edgar/data/1067491/000106749126000018/exv99w07.htm"],
  ["Mphasis", "FY2022", 32923.43, 118611.2, "Consolidated accounts, year to March 2023", "https://www.mphasis.com/content/dam/mphasis-com/global/en/investors/financial-results/2023/q4-consolidated-financial-statements-group.pdf"],
  ["Mphasis", "FY2023", 41970.48, 138429.83, "Consolidated accounts, year to March 2023", "https://www.mphasis.com/content/dam/mphasis-com/global/en/investors/financial-results/2023/q4-consolidated-financial-statements-group.pdf"],
  ["Coforge", "FY2022", 54.0, "", "Results, year to March 2023", "https://www.coforge.com/hubfs/Press-Release-Intimation-Q4.pdf"],
- ["Coforge", "FY2023", 52.0, "", "Results, year to March 2023", "https://www.coforge.com/hubfs/Press-Release-Intimation-Q4.pdf"],
+ ["Coforge", "FY2023", 52.0, "", "Results, year to March 2024", "https://www.coforge.com/hubfs/Press_Release_Intimation_May_02_2024.pdf"],
  ["Wipro", "FY2020", 369330, 598550, "Form 20-F, fiscal 2021", "https://www.sec.gov/Archives/edgar/data/1123799/000119312521186704/Financial_Report.xlsx"],
  ["Wipro", "FY2021", 379287, 611767, "Form 20-F, fiscal 2021", "https://www.sec.gov/Archives/edgar/data/1123799/000119312521186704/Financial_Report.xlsx"],
  ["Wipro", "FY2022", 454555, 784761, "Form 20-F, fiscal 2023", "https://www.sec.gov/Archives/edgar/data/1123799/000095017023023911/wit-20230331.htm"],

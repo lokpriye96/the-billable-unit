@@ -2,7 +2,7 @@
 UNIT = {"Cognizant":"US$ million","Wipro":"INR million","Mphasis":"INR million","LTM":"INR million","Globant":"US$ thousand","EPAM":"US$ thousand","Endava":"GBP thousand","Grid Dynamics":"US$ thousand","WNS (billed by headcount)":"US$ thousand","CRA International (consulting reference)":"US$ thousand"}
 MEAS = {"LTM":"Not billed hourly","Grid Dynamics":"Fixed fee","Wipro":"Fixed + volume","Coforge":"Fixed + transactions"}  # the company's own label where it is not plain fixed price
 FIRMS = {  # kind, short note, sources, judgement call index
- "Mphasis": ("IT services, India", "Fixed price only. Transaction-based work is a separate line.", ["mph26"], None),
+ "Mphasis": ("IT services, India", "Fixed price only. Transaction-based work is a separate line. The amounts in its annual report give 44.3% for the year to March 2026; its own summary prints 44.2%.", ["mph26"], None),
  "Globant": ("Software engineering, Latin America and US", "Fixed price as filed.", ["glob25"], 2),
  "EPAM": ("Software engineering, US", "Fixed price as filed. It includes maintenance and support contracts.", ["epam25","epamQ3"], 1),
  "Cognizant": ("IT services, US", "Fixed price only. Transaction or volume-based work is a separate line.", ["ctshQ3"], 0),
@@ -45,11 +45,11 @@ TAGS = [  # name, label on the tag, price, step, catch, grade, sources
  ("Salesforce Agentforce","per action","$0.10",3,"The same page also sells $2 a conversation, and a $5 user licence that needs credits on top.","B",["sf"]),
 ]
 APART = ("Maximus","Maximus defines this as payment based on metrics, such as the number of calls, assessments and enrolments, or on reaching a milestone. Its employment contracts typically have outcome-based payments, tied to people finding lasting work. I found no figure that separates the two. It is a contractor's revenue, not the price of an AI product, so it is kept apart from the five.","A",["mms"])
-READY = [(68,"expect to sign an AI contract within 12 months that is priced on outcomes, usage or shared risk"),(19,"have redesigned how they buy"),(13,"have one company-wide way to judge AI proposals")]
+READY = [(68,"expect to sign an AI contract within 12 months that is priced on outcomes, usage or shared risk"),(19,"have redesigned how they buy, govern and pay for AI-led work"),(13,"have one company-wide way to judge AI proposals")]
 CHECKS = [  # key, question, options, why, sources
- ("counts","What does the meter count?",["Hours","Usage","Finished units","Client's own result"],"Only the last one is an outcome. The rest are fair prices, but for something else.",[]),
- ("risk","Does the fee fall if the result is missed?",["Yes","No"],"Put only part of the fee at risk. One source suggests 10% to 30%; full risk on a short job scares good vendors away.",["fut","off"]),
- ("judge","Who confirms the result?",["Client or third party","Vendor"],"A vendor should not mark its own work.",["hfs","off"]),
+ ("counts","What does the meter count?",["Hours or people","An agreed piece of work","A seat or licence","Usage","Finished units","Client's own result"],"Only the last one is an outcome. The rest are fair prices, but for something else.",[]),
+ ("risk","Does the fee fall if the result is missed?",["Yes","No"],"A base fee plus a bonus counts as yes, if the bonus is lost when the result is missed. Put only part of the fee at risk: one source suggests 10% to 30%. Full risk on a short job scares good vendors away.",["fut","off"]),
+ ("judge","Who confirms the result?",["Client or third party","Vendor"],"A vendor should not mark its own work. Agree the measure at the start. If the vendor reports the result, pick the first answer only when the client can check the data.",["hfs","off"]),
  ("base","Was the starting point measured first?",["Yes","No"],"Without it, nobody can prove what changed.",["hfs","off","nrp"]),
  ("dep","Are the client's duties written down?",["Yes","No"],"Late data or approvals can sink a fair deal.",["fut","off"]),
  ("exit","Is there a review or exit point?",["Yes","No"],"Agree at the start what happens after repeated misses.",["hfs","off"]),
@@ -91,10 +91,10 @@ ROLES = [
   ["If it fails", "If the client causes the miss, do we still earn the fee?", "test"]]],
 ]
 SAID4 = [  # company, date, number as said, size of the ring, share of what, detail, grade, sources
- ("McKinsey","November 2025","25%",25,"of its fees","McKinsey's UK managing partner told reporters this in London: about 25% of global fees. Some fixed cost parts remain in these fees. McKinsey's head of technology and AI said the model did not start because of AI. It is a private firm, and I found no accounts that show the split.","C",["mck"]),
- ("Cognizant","18 May 2026","10%",10,"of its mix","The CEO said the mix is 50% fixed price and 10% outcome-based. He did not say what the total is. The filing has three contract lines, and none is called outcome.","B",["ctshJPM","ctshQ3"]),
- ("Coforge","28 July 2026","6\u20137%",6.5,"of its revenue","The CEO said outcome-based contracts bring in 6% to 7% of revenue, at the current rate. The accounts count outcome-based work inside the fixed-price line and give no figure for it.","B",["cofQ1","cofAR26"]),
- ("TCS","20 August 2026","80%",80,"of business-services contracts","The CEO told Reuters that about 80% of these contracts use outcome measures. That is a count of contracts in one part of the company, not a share of revenue. Recent accounts do not split revenue by contract type.","C",["tcsR","tcs26"])]
+ ("McKinsey","November 2025","25%",25,"of its fees","McKinsey's UK managing partner told reporters this in London: about 25% of global fees. Some fixed cost parts remain in these fees. McKinsey's head of technology and AI said the model did not start because of AI. It is a private firm, and I found no accounts that show the split. The same article later mentions 20%, without saying what it measures.","C",["mck"],"Private firm: no public accounts"),
+ ("Cognizant","18 May 2026","10%",10,"of its mix","The CEO said the mix is 50% fixed price and 10% outcome-based. He did not say what the total is. The filing has three contract lines, and none is called outcome.","B",["ctshJPM","ctshQ3"],"He did not say of what total"),
+ ("Coforge","28 July 2026","6\u20137%",6.5,"of its revenue","The CEO said outcome-based contracts bring in 6% to 7% of revenue, at the current rate. The accounts count outcome-based work inside the fixed-price line and give no figure for it.","B",["cofQ1","cofAR26"],"Filed inside fixed price, with no figure"),
+ ("TCS","20 August 2026","80%",80,"of business-services contracts","The CEO told Reuters that about 80% of these contracts use outcome measures. That is a count of contracts in one part of the company, not a share of revenue. Recent accounts do not split revenue by contract type.","C",["tcsR","tcs26"],"A count of contracts, not revenue")]
 ASKV = {  # firm: is it AI, in short; one question a client or an investor can ask
  "Mphasis":("Not explained yet","How much of last year's 12.4-point jump in fixed price is paid only if the client's result is met?"),
  "Globant":("Left open: it bought two companies","How much of your 2024 jump in fixed price came from GUT and Iteris?"),
@@ -114,7 +114,7 @@ GLOSS = [
  ["fte", "Ways a client can pay", "Headcount", "full-time equivalent, FTE", "The client pays for the number of people on the work, not for what they finish."],
  ["fp", "Ways a client can pay", "Fixed price", "fixed fee", "One agreed price for an agreed piece of work. If it takes less time, the price stays the same."],
  ["tx", "Ways a client can pay", "Transaction-based", "per item, volume-based", "A price for each item handled, such as one claim or one email reply."],
- ["outcome", "Ways a client can pay", "Outcome-based", "paid for the result", "The fee depends on the client's own result, such as bills collected faster, not on the work done."],
+ ["outcome", "Ways a client can pay", "Outcome-based", "paid for the result", "Some or all of the fee depends on the client's own result, such as bills collected faster, not on the work done."],
  ["share", "Ways a client can pay", "Shared saving", "", "The vendor does the work for less, and both sides split the saving."],
  ["nl", "Ways a client can pay", "Non-linear pricing", "not tied to headcount", "Any price that does not rise with the number of people or hours."],
  ["reopen", "Contract words", "Reopen the price", "", "Agree a new price, during the contract or when it is renewed."],
@@ -142,13 +142,13 @@ PLAIN = {
  "s4": ["Leaders gave these numbers on a call, at a conference or to reporters. I could not find them in any accounts.", "Whether the numbers are right. They may be, but nobody outside can check them.", "If such a number helps to sell you a contract, ask where it is filed."],
  "ask4": ["For one company in one year, leaders put fixed price at 50% and at 58%. The filing says 49.3%.", "Why the answers differ. They may count different contracts, and Cognizant has not explained it.", "Before you compare two vendors, agree what \u201cfixed price\u201d and \u201coutcome\u201d include."],
  "claims6": ["These are six public claims about pricing, revenue or margins, each with its date. I check each one against what the company files.", "Whether the three open claims will hold. Their results are not out yet.", "A claim with a number and a date can be checked. Ask your vendor for both."],
- "outs": ["In the year to March 2025, about $73 of every $100 at WNS was charged by the number of people. Three years earlier it was about $63.", "Which firm is ahead. One share is filed, the other was only said.", "If you pay by headcount, AI can speed up the work and your bill still stays the same until the headcount falls."],
- "wn3": ["Two documents give three answers to one question: how much revenue is not charged by headcount? The highest and the lowest are almost 5 points apart.", "Which contracts each number counts. Neither company explains the gaps.", "Ask for the table, not the sentence. A table can be checked."],
+ "outs": ["In the year to March 2025, about $73 of every $100 at WNS was charged by the number of people. Three years earlier it was about $63.", "Which firm is ahead. One share is filed. The other is worked out from what managers said.", "If you pay by headcount, AI can speed up the work and your bill still stays the same until the headcount falls."],
+ "wn3": ["Two documents give three answers to one question: how much revenue is not charged by headcount? The highest and the lowest are almost 5 points apart.", "Why WNS's own text says 28.8%. That is the table's figure for the year before, and WNS does not explain it.", "Before you quote a percentage, check two things: which year it covers, and what it is a share of."],
  "who": ["Ten firms publish how much of their revenue comes from each type of contract. Five large ones do not give a split that can be compared.", "Why the five do not publish it. They may simply report in another way.", "If your vendor is one of the five, you cannot check its pricing claims from outside. Ask for the split."],
  "ladder": ["A price can carry the word \u201coutcome\u201d and still charge for a finished task. What is counted matters more than the name.", "Whether other AI products are paid for results. I checked five public price pages, not the whole market.", "Before you compare two prices, check that they count the same thing."],
  "past": ["At its highest, outcome pricing brought in $1.40 of every $100 of WNS's revenue.", "Whether outcome pricing is small everywhere. This is one firm, before today's AI.", "The idea is not new. WNS planned to grow it, and it shrank. Ask what is different this time."],
  "unit": ["In the year to March 2022, $16 of every $100 of Mphasis's revenue was paid per item. Four years later it was about $8.", "Whether this work is shrinking everywhere. Only two of the ten file it, and at Cognizant the dollar amount hardly changed.", "Paying per item can look like paying for results. You still pay when the item does not help you."],
- "buy": ["About two in three executives expect to sign such a contract within a year. Fewer than one in five have changed how they buy.", "Whether they will sign. This is what 304 executives expect, not what they have done.", "A new kind of contract needs a new way of buying. The test below is a place to start."],
+ "buy": ["About two in three executives expect to sign such a contract within a year. Fewer than one in five have changed how they buy.", "Whether they will sign, or how the answers overlap. This is what 304 executives said, not what they have done.", "A new kind of contract needs a new way of buying. The test below is a place to start."],
  "test": ["Six questions show whether the vendor loses anything when you do not get your result.", "Whether the deal is a good one. It says nothing about the price.", "If the fee never falls, you carry the risk, whatever the contract is called."],
 }
 
@@ -167,5 +167,8 @@ TRAIL = [
   q="Does a fixed fee mean the client pays for a result?", a="Not here. The filing says that, for all contracts, the value to the client corresponds to the labour hours worked. The fee is fixed, but it still pays for work.",
   end="Almost nothing moved. And a fixed fee is not a payment for a result.", ask="When the work takes fewer hours, what happens to our bill?"),
 ]
-SHOWS = ["Five of the ten firms moved toward fixed price. Two moved away.", "Four companies gave an outcome number. I found none of them in the accounts.", "The contract decides who keeps the saving from AI."]
+SHOWS = ["Five of the ten firms moved toward fixed price, or the nearest line they file. Two moved away.", "Four companies gave an outcome number. I found none of them in the accounts.", "The contract decides who keeps the saving from AI."]
 NOTPROVED = ["That AI caused any of the five rises.", "That the firms that moved earned more from it.", "How big outcome pricing is today. I found no firm that still files it as its own number."]
+
+# the name each firm prints for its line in its latest filing, read again on 2 January 2027
+LINE = {"Mphasis":"Fixed Price","Globant":"Fixed Price","EPAM":"Fixed-price","LTM":"Fixed Price, Maintenance\u201d plus \u201cProducts","Cognizant":"Fixed-price","Endava":"Fixed price contracts","Infosys":"fixed-price contracts","Grid Dynamics":"Fixed-fee","Wipro":"Fixed price and volume based","Coforge":"Fixed Price"}

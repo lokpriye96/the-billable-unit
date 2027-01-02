@@ -21,7 +21,7 @@ with sync_playwright() as p:
             if t=="meter":
                 shot(pg,name+"_meter0")
                 for i,k in [(0,2),(1,5),(2,3),(3,4),(4,3)]: pg.click(f'#tray [data-i="{i}"]'); pg.click(f'#steps [data-k="{k}"] .hd')
-                for k,v in [("counts",3),("risk",0),("judge",0),("base",1),("dep",0),("exit",0)]: pg.click(f'#checks [data-k="{k}"][data-v="{v}"]')
+                for k,v in [("counts",5),("risk",0),("judge",0),("base",1),("dep",0),("exit",0)]: pg.click(f'#checks [data-k="{k}"][data-v="{v}"]')
                 pg.wait_for_timeout(700); pg.mouse.move(2,2); print(name,"tags:",pg.inner_text("#score"),"| dial:",pg.inner_text("#dialT"),"|",pg.inner_text("#dialS"))
             if t=="ground":
                 for i in range(pg.evaluate("D.calls.length")): pg.click(f'#cs [data-i="{i}"]'); pg.click('#case [data-v="1"]'); pg.wait_for_timeout(60); pg.locator("#case").screenshot(path=O/f"{name}_case{i}.png")
@@ -76,4 +76,29 @@ with sync_playwright() as p:
             if f"{nm} counts {B[k]}" not in s or ("Right" in s)!=bool(i%2): bad.append("game: wrong answer text"); print(w,nm,s)
             if i<len(T)-1 and not pg.evaluate(seen): bad.append("game: line off screen"); print(w,nm,"the line is off screen")
         pg.click("#ladB"); print(w,"price-tag game: checked"); pg.close()
+    COVER="""id=>{const o=[];const root=document.getElementById(id);const W=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);let n;const seen=new Set();while(n=W.nextNode()){const e=n.parentElement;if(!n.textContent.trim()||e.closest('script,style,option,[hidden]')||(e.closest('details:not([open])')&&!e.closest('summary')))continue;const g=document.createRange();g.selectNodeContents(n);for(const r of g.getClientRects()){if(r.width<3||r.height<3)continue;const cs=getComputedStyle(e);if(cs.visibility==='hidden'||+cs.opacity<.1)continue;let bad=0,who='';for(const[fx,fy]of[[.1,.5],[.5,.5],[.9,.5]]){const x=r.left+r.width*fx,y=r.top+r.height*fy;if(x<0||y<0||x>innerWidth||y>innerHeight)continue;const t=document.elementFromPoint(x,y);if(t&&t!==e&&!e.contains(t)&&!t.contains(e)){const a=t.closest('button,a,.o,p,h2,h3,b,span,div');if(e.closest('svg')&&t.closest('svg')===e.closest('svg'))continue;if(getComputedStyle(t).pointerEvents==='none')continue;if(t.closest('label')&&t.closest('label')===e.closest('label'))continue;bad++;who=(t.id||t.className.baseVal||t.className||t.tagName)+':'+t.textContent.trim().slice(0,22)}}if(bad){const k=n.textContent.trim().slice(0,34)+' <- '+who;if(!seen.has(k)){seen.add(k);o.push(k)}}}}return o}"""
+    for w in (320,360,390,430,560,640,667,700,736,768,820,844,912,932,960,1000,1030,1100,1180,1280,1440,1920):   # is any text covered by something else?
+        pg=b.new_page(viewport={"width":w,"height":900},reduced_motion="reduce"); pg.goto(U+"?plain"); pg.add_style_tag(content="nav{position:static!important}"); pg.click('.gbtns [data-n="4"]'); pg.wait_for_timeout(250)
+        for t in ("verdict","said","meter","ground"):
+            pg.click("#t-"+t); pg.wait_for_timeout(100)
+            if t=="meter": pg.click("#ladB"); pg.wait_for_timeout(300)
+            pg.set_viewport_size({"width":w,"height":min(16000,pg.evaluate("document.body.scrollHeight")+50)}); pg.wait_for_timeout(100); c=pg.evaluate(COVER,t); pg.set_viewport_size({"width":w,"height":900}); bad+=c
+            if c: print(w,t,"covered text:",c[:4])
+        pg.close()
+    print("covered text: checked at 22 widths")
+    # every link that moves the reader: on a first visit, with motion on, the right card must be on screen at once. Second round: a browser that ignores smooth scrolling, as a real phone did on 2 January 2027
+    JUMPS=[("said","#sdB","past"),("ground","#trA","hero"),("verdict","#goTr","trail"),("verdict","#bNum","numbers"),("verdict","#svD button","ground"),("verdict",'#verdict [data-go="said"]',"said"),("said",'#said [data-go="meter"]',"meter"),("meter",'#meter [data-go="ground"]',"ground")]+[("ground",f"role{i}",None) for i in range(3)]+[("ground",f"q{i}{j}",None) for i in range(3) for j in range(3)]
+    DROP="""const o=Element.prototype.scrollIntoView,w=[scrollTo.bind(window),scrollBy.bind(window)],soft=x=>x&&x.behavior==='smooth'||(!x||!x.behavior||x.behavior==='auto')&&getComputedStyle(document.documentElement).scrollBehavior==='smooth';Element.prototype.scrollIntoView=function(x){if(!soft(x))o.call(this,x)};window.scrollTo=(...a)=>{if(typeof a[0]!=='object'||!soft(a[0]))w[0](...a)};window.scrollBy=(...a)=>{if(typeof a[0]!=='object'||!soft(a[0]))w[1](...a)}"""
+    for drop in (0,1):
+        for w,hh in ((411,733),(360,642),(1280,800)):
+            for tab,sel,an in JUMPS:
+                cx=b.new_context(viewport={"width":w,"height":hh},is_mobile=w<700,has_touch=w<700); pg=cx.new_page(); pg.goto(U); pg.click('.gbtns [data-n="4"]'); pg.wait_for_timeout(120); pg.click("#t-"+tab); pg.wait_for_timeout(120)
+                if sel[:4]=="role": pg.click(f'#role [data-i="{sel[4]}"]'); an=pg.evaluate(f"D.roles[{sel[4]}][4]"); sel="#roleB"
+                elif sel[0]=="q": pg.click(f'#role [data-i="{sel[1]}"]'); an=pg.evaluate(f"D.roles[{sel[1]}][5][{sel[2]}][2]"); sel=f"#mtL li:nth-child({int(sel[2])+1}) [data-to]"
+                e=pg.locator(sel).first; e.scroll_into_view_if_needed(); pg.wait_for_timeout(450)
+                if drop: pg.evaluate("()=>{"+DROP+"}")
+                e.click(); pg.wait_for_timeout(110); d=pg.evaluate("""a=>{const n=document.getElementById(a),s=['verdict','said','meter','ground'].includes(a),p=s?document.querySelector('nav').getBoundingClientRect().bottom:parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop),end=innerHeight+scrollY>=document.body.scrollHeight-2;return n.getClientRects().length?[Math.round(n.getBoundingClientRect().top-p),end]:[9999,false]}""",an)
+                if not (-3<=d[0]<=(60 if an in ("verdict","said","meter","ground") else 3) or d[1] and 0<d[0]<hh*.6): bad.append("jump"); print("jump",w,"ignores smooth" if drop else "normal",tab,sel,"to",an,"is off by",d)
+                cx.close()
+    print("jumps: checked",len(JUMPS),"links at three sizes, twice")
     b.close(); sys.exit(1 if bad else 0)
