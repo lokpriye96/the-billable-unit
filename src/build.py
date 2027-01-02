@@ -35,9 +35,10 @@ for g in rd("revenue.csv"):
     gr.append(dict(f=g["firm"], b=g["base_period"], bv=a, l=g["latest_period"], lv=z, y=n, u=g["unit"], r=round(100*((z/a)**(1/n)-1),1), m=firms[g["firm"]]["dFull"], gm=m and m["d"], g=g["grade"], src=[g["source_base"],g["source_latest"]]+(["cigniti"] if g["firm"]=="Coforge" else []), note=g["note"]))
 near = [dict(f=r["series"], p=r["period"], y=int(r["year"]), s=float(r["share_pct"]), g=r["grade"], src=r["source_id"]) for r in rd("outcome_and_transaction.csv")]
 more = [dict(f=r["firm"], k=r["kind"], a=float(r["fy2022_pct"]), b=float(r["fy2026_pct"]), d=round(float(r["fy2026_pct"])-float(r["fy2022_pct"]),1), r=round(100*((float(r["fy2026_revenue_usd_m"])/float(r["fy2022_revenue_usd_m"]))**.25-1),1), ra=float(r["fy2022_revenue_usd_m"]), rb=float(r["fy2026_revenue_usd_m"]), g=r["grade"], src=[r["source_2022"],r["source_2026"]], note=r["note"]) for r in rd("more_firms.csv")]
-cig = {r["scope"]:float(r["fixed_price_pct"]) for r in rd("coforge_cigniti.csv")}
+cig = [[r["period"],r["scope"],float(r["fixed_price_pct"])] for r in rd("coforge_cigniti.csv")]
+epw = {r["year"]:float(r["pct_without"]) for r in rd("epam_without_purchases.csv")}
 wn = {r["where"]+" "+r["fiscal_year"]:float(r["pct"]) for r in rd("wns_three_numbers.csv")}
-D = dict(cig=cig, wn=wn, rows=rows, firms=firms, gm=gm, gr=gr, near=near, more=more, units=UNIT, src={x["id"]:[x["title"],x["url"],x["kind"],x["publisher_site"]] for x in rd("sources.csv")}, cog=C.COG, claims=C.CLAIMS, shown=C.SHOWN,
+D = dict(cig=cig, epw=epw, wn=wn, rows=rows, firms=firms, gm=gm, gr=gr, near=near, more=more, units=UNIT, src={x["id"]:[x["title"],x["url"],x["kind"],x["publisher_site"]] for x in rd("sources.csv")}, cog=C.COG, claims=C.CLAIMS, shown=C.SHOWN,
          ladder=C.LADDER, tags=C.TAGS, apart=C.APART, ready=C.READY, checks=C.CHECKS, calls=C.CALLS, roles=C.ROLES)
 if __name__ == "__main__":
     t = (R/"src"/"template.html").read_text(encoding="utf-8")

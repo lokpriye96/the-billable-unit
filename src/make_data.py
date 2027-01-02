@@ -71,6 +71,7 @@ S = {  # id: (title, url)
  "cof24": ("Coforge fact sheet, December 2023 quarter", "https://nsearchives.nseindia.com/corporate/COFORGE_22012024154546_PressRelease.pdf"),
  "cof26": ("Coforge fact sheet, December 2025 quarter", "https://www.coforge.com/hubfs/Intimation-of-Press-Release-Fact-Sheet-Web-Presentation.pdf"),
  "cof27": ("Coforge fact sheet, September 2026 quarter", "https://nsearchives.nseindia.com/corporate/COFORGE_23102026162532_2FactSheetWebPresentationF.pdf"),
+ "cofQ1": ("Coforge earnings call transcript, 28 Jul 2026", "https://investors.coforge.com/hubfs/Coforge_Q1FY27%20Earnings%20Conference%20Call%20Transcript.pdf"),
  "cofCall": ("Coforge earnings call, 23 Oct 2026", "https://stockanalysis.com/quote/nse/COFORGE/transcripts/716255-q2-26-27/"),
  "ltm25": ("LTIMindtree consolidated accounts, fiscal 2025", "https://www.ltm.com/annual-report-2025/pdfs/ltm-ir-2024-25-consolidated-financial-statements.pdf"),
  "glob20": ("Globant Form 20-F, 2020", "https://www.sec.gov/Archives/edgar/data/1557860/000110465921029294/glob-20201231.htm"),
@@ -148,7 +149,7 @@ for lab,n,d,src in [("2018",5966,16125,"ctsh18"),("2019",6090,16783,"ctsh19"),("
 r("Cognizant","Jan–Sep 2026",2026,8167,16558,src="ctshQ3")
 for y,s,src in [(2020,53,"infy22"),(2021,53,"infy22"),(2022,53,"infy22"),(2023,52,"infy25"),(2024,53,"infy25"),(2025,54,"infy25"),(2026,54,"infyH1")]: r("Infosys",f"FY{y}",y,s=s,src=src)
 r("Infosys","Apr–Sep 2026",2026.5,s=54,src="infyH1")
-for y,n,d,src in [(2019,343906,563433,"wit21"),(2020,362926,590600,"wit22"),(2021,372121,602855,"wit23"),(2022,454555,784761,"wit24K"),(2023,501204,898829,"wit24"),(2024,501947,893476,"wit24"),(2025,480920,888192,"wit26"),(2026,481768,919300,"wit26")]: r("Wipro",f"FY{y}",y,n,d,src=src)
+for y,n,d,src in [(2019,350048,350048+221317,"wit21"),(2020,369330,369330+229220,"wit22"),(2021,379287,379287+232480,"wit23"),(2022,454555,784761,"wit24K"),(2023,501204,898829,"wit24"),(2024,501947,893476,"wit24"),(2025,480920,888192,"wit26"),(2026,481768,919300,"wit26")]: r("Wipro",f"FY{y}",y,n,d,src=src)
 for y,n,d,src in [(2020,23051.57,88238.25,"mph21"),(2021,24794.45,96920.37,"mph22"),(2022,32923.43,118611.20,"mph22"),(2023,41970.48,138429.83,"mph24"),(2024,42095.60,133340.05,"mph24"),(2025,45434.08,142233.68,"mph25"),(2026,70927,160101,"mph26")]: r("Mphasis",f"FY{y}",y,n,d,src=src)
 for lab,x,s,src in [("FY2021",2021,54.0,"cofF22"),("FY2022",2022,54.0,"cofF22"),("FY2023",2023,52.0,"cofF23"),("FY2024",2024,50.4,"cofF24"),("FY2025",2025,46.2,"cofF26"),("FY2026",2026,46.9,"cofF26"),("Sep 2026 qtr",2026.7,40.5,"cof27")]: r("Coforge",lab,x,s=s,src=src)
 for y,n,d,src in [(2022,174884,261087,"ltm23"),(2023,219346,331830,"ltm23"),(2024,234224+9062,355170,"ltm25"),(2025,264207+7793,380081,"ltm26"),(2026,291906+16396,423076,"ltm26")]: r("LTM",f"FY{y}",y,n,d,src=src)  # fixed price, maintenance, products: one line until fiscal 2023
@@ -228,8 +229,10 @@ def kind(u):
     return "Company document"
 host=lambda u: re.sub(r"^www\.","",u.split("/")[2])
 w("sources.csv",["id","title","url","kind","publisher_site"],[[k,*v,kind(v[1]),host(v[1])] for k,v in S.items()])
-# the quarter Coforge first counted Cigniti: fixed price, % of revenue
-w("coforge_cigniti.csv",["period","scope","fixed_price_pct","source_id"],[["Jun 2024 qtr","as reported",50.4,"cofQ2"],["Sep 2024 qtr","with Cigniti",42.5,"cofQ2"],["Sep 2024 qtr","without Cigniti",49.0,"cofQ2"]])
+# Coforge by quarter, as filed, and the one quarter it also filed without Cigniti: fixed price, % of revenue
+w("coforge_cigniti.csv",["period","scope","fixed_price_pct","source_id"],[["2022-03","as filed",53.1,"cofF22"],["2023-09","as filed",49.3,"cofQ2"],["2024-06","as filed",50.4,"cofQ2"],["2024-09","as filed",42.5,"cofQ2"],["2024-09","without Cigniti",49.0,"cofQ2"],["2025-03","as filed",46.7,"cofF26"],["2025-09","as filed",45.9,"cof27"],["2026-03","as filed",46.3,"cofF26"],["2026-06","as filed",43.0,"cof27"],["2026-09","as filed",40.5,"cof27"]])
+# EPAM what-if: take out all revenue from the companies it bought, as if every dollar were fixed price. US$ thousand
+w("epam_without_purchases.csv",["year","fixed_price","revenue","bought_revenue","how","pct_without","source_id"],[[2024,797231,4727940,12200+53700+32600,"First Derivative 12.2M, NEORIS 53.7M, three other 2024 purchases 32.6M",round(100*(797231-98500)/(4727940-98500),1),"epam25"],[2025,1063210,5457056,round(.092*4727940),"9.2 points of 2025 growth came from purchases closed in late 2024, first twelve months only, so the result is an upper limit",round(100*(1063210-.092*4727940)/(5457056-.092*4727940),1),"epam25"]])
 # WNS: three figures for one year. Amounts in US$ thousand, from the revenue table of its fiscal 2025 report
 w("wns_three_numbers.csv",["where","fiscal_year","pct","words_in_the_source","how","billed_by_headcount","revenue","source_id"],[["report text",2025,28.8,"non-linear pricing models","stated by WNS","","","wns25"],*[["report table",y,round(100*(1-a/b),1),"all revenue not billed by full-time equivalent","calculated here: 1 minus headcount revenue / total",a,b,"wns25"] for y,a,b in((2025,966205,1314942),(2024,942273,1323365))],["Capgemini slides",2025,24,"non-FTE-based revenue","stated by Capgemini, no calculation given","","","wnsDeck"]])
 how=lambda m:"calculated: amount / total" if m[3] not in("",None) and m[4] not in("",None) else {"A":"percentage filed or reported by the company","B":"said by management","C":"third party"}[m[6]]

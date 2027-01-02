@@ -1,4 +1,11 @@
 period,scope,fixed_price_pct,source_id
-Jun 2024 qtr,as reported,50.4,cofQ2
-Sep 2024 qtr,with Cigniti,42.5,cofQ2
-Sep 2024 qtr,without Cigniti,49.0,cofQ2
+2022-03,as filed,53.1,cofF22
+2023-09,as filed,49.3,cofQ2
+2024-06,as filed,50.4,cofQ2
+2024-09,as filed,42.5,cofQ2
+2024-09,without Cigniti,49.0,cofQ2
+2025-03,as filed,46.7,cofF26
+2025-09,as filed,45.9,cof27
+2026-03,as filed,46.3,cofF26
+2026-06,as filed,43.0,cof27
+2026-09,as filed,40.5,cof27

@@ -13,10 +13,10 @@ Independent research on public data by Utkarsh Saxena. Ten IT services firms, 20
 | # | Finding | Evidence |
 |---|---|---|
 | 1 | **Not at every firm.** This is about these ten firms, not the whole market. Since 2022, the share of revenue at a fixed price, or on the nearest line each firm files, went up by 4 points or more at five of the ten, went down at two, and stayed about the same at three. Labels matter a little: of the six firms that publish a plain fixed-price figure, four went up, two stayed about the same and none went down. With four more firms added, six of fourteen went up, five stayed about the same and three went down. | `data/contract_mix.csv`, `data/more_firms.csv` |
-| 2 | **Five went up. Three have another likely explanation. Two are not explained yet.** Not explained does not mean AI did it. Cognizant was already rising, LTM's rise is maintenance work, and Globant had just bought two companies. That leaves EPAM in 2024 and Mphasis in the year to March 2026. The two that went down have another likely explanation too: Wipro was falling before ChatGPT, and Coforge fell from 50.4% to 42.5% in the quarter it added Cigniti (49.0% without it). | The page, *So is it AI?*; `data/coforge_cigniti.csv` |
+| 2 | **Five went up. Three have another likely explanation. Two are not explained yet.** Not explained does not mean AI did it. Cognizant was already rising, LTM's rise is maintenance work, and Globant had just bought two companies. That leaves EPAM in 2024 and Mphasis in the year to March 2026. Mphasis's management credits large outcome-based deals, but files no figure for them. The two that went down have other reasons for part of the fall, and AI is neither shown nor ruled out: Wipro fell 4.1 points in the year before ChatGPT, and Coforge fell from 50.4% to 42.5% in the quarter it added Cigniti (49.0% without it). | The page, *So is it AI?*; `data/coforge_cigniti.csv` |
 | 3 | **The firms that moved most did not clearly do better.** Ranked by pricing move per year, the firms show no clear link with revenue growth (−0.14) or with gross margin (−0.27). This is a comparison of ten firms, not proof. | `data/revenue.csv`, `data/gross_margin.csv` |
 | 4 | **The accounts cannot show who keeps the AI saving.** Gross margin fell at seven of the nine IT firms where it can be measured, but wages, currency and purchases move it too. | `data/gross_margin.csv` |
-| 5 | **The one outcome-pricing record I found stayed small.** WNS, an outsourcer, published its outcome-based share: 1.4% of revenue at the peak in fiscal 2012 (1.7% without repair payments), 0.3% in fiscal 2017. From fiscal 2018 it sits inside "Others", so its share can no longer be seen. Other firms may offer such contracts; none was found that files them separately. | `data/outcome_and_transaction.csv` |
+| 5 | **The one outcome-pricing record I found in filings stayed small.** WNS, an outsourcer, published its outcome-based share: 1.4% of revenue at the peak in fiscal 2012 (1.7% without repair payments), 0.3% in fiscal 2017. From fiscal 2018 it sits inside "Others", so its share can no longer be seen. Other firms may offer such contracts; none was found that files them separately. | `data/outcome_and_transaction.csv` |
 | 6 | **Transaction-based work also has a smaller share now.** Mphasis prices it per "unit of Output", and output is not the client's outcome. From 16.0% to 8.4% of revenue at Mphasis and from 10.0% to 9.2% at Cognizant, the two of the ten that file it separately. | `data/outcome_and_transaction.csv` |
 | 7 | **One company, one year, three numbers.** For fiscal 2025, the text of WNS's report says 28.8% of revenue came from non-linear pricing. The table in the same report gives 26.5% not billed by headcount. Capgemini's slides on buying WNS say 24%. They may not count the same contracts, and no explanation was found. | `data/wns_three_numbers.csv` |
 | 8 | **Ask how Cognizant is paid, and you get four answers.** In 2026 its CEO said 50% fixed price and 10% outcome-based, then about 58% for fixed price and transaction work together. Its CFO agreed that about 58% was fixed price. The filing says 49.3%, or 58.2% with transaction work, and has no outcome line. | `src/content.py`, `data/contract_mix.csv` |
@@ -32,7 +32,7 @@ Independent research on public data by Utkarsh Saxena. Ten IT services firms, 20
 - Change a contract and see who keeps the saving.
 - Place five real AI price tags by what they charge for. Maximus, a government contractor, is shown apart: 57% of its revenue is "performance-based", which includes payment per call or milestone, while its employment contracts typically pay on results.
 - Test any deal: outcome contract, or only the label?
-- Vote on six close calls before reading mine.
+- Vote on seven close calls before reading mine.
 
 ## Method
 
@@ -73,7 +73,7 @@ Rebuild: `python3 src/make_data.py && python3 src/build.py && python3 tests/test
 
 - **AI assistance, disclosed.** I built this project with an AI assistant.
 - **My role:** the business question, the scope, the standards (public data only, every number sourced, limits stated), and responsibility for every published claim.
-- **The AI assistant's role:** finding sources, entering figures, writing the code, and drafting the text, including first drafts of the six judgement calls.
+- **The AI assistant's role:** finding sources, entering figures, writing the code, and drafting the text, including first drafts of the seven judgement calls.
 
 Earlier work: [AI competitive intelligence tracker](https://lokpriye96.github.io/ai-ci-tracker/) · [GenAI services market analytics](https://lokpriye96.github.io/genai-services-market-analytics/)
 

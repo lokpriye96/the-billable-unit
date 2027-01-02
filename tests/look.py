@@ -22,7 +22,7 @@ with sync_playwright() as p:
                 for k,v in [("counts",3),("risk",0),("judge",0),("base",1),("dep",0),("exit",0)]: pg.click(f'#checks [data-k="{k}"][data-v="{v}"]')
                 pg.wait_for_timeout(700); pg.mouse.move(2,2); print(name,"tags:",pg.inner_text("#score"),"| dial:",pg.inner_text("#dialT"),"|",pg.inner_text("#dialS"))
             if t=="ground":
-                for i in range(6): pg.click(f'#cs [data-i="{i}"]'); pg.click('#case [data-v="1"]'); pg.wait_for_timeout(60); pg.locator("#case").screenshot(path=O/f"{name}_case{i}.png")
+                for i in range(pg.evaluate("D.calls.length")): pg.click(f'#cs [data-i="{i}"]'); pg.click('#case [data-v="1"]'); pg.wait_for_timeout(60); pg.locator("#case").screenshot(path=O/f"{name}_case{i}.png")
                 pg.click("#tbB")
             pg.evaluate("document.querySelector('#tip').style.opacity=0"); shot(pg,f"{name}_{t}")
             o=pg.evaluate("document.documentElement.scrollWidth-innerWidth"); H=pg.evaluate("document.body.scrollHeight"); W=pg.evaluate("id=>document.getElementById(id).innerText.split(/\\s+/).length",t); print(name,t,"overflow",o,"height",H,"words",W); bad+=[(name,t)] if o>0 else []
@@ -47,10 +47,20 @@ with sync_playwright() as p:
                 pg.wait_for_timeout(150); d=pg.evaluate("c=>Math.round(document.querySelector('#'+c).getBoundingClientRect().top-document.querySelector('nav').getBoundingClientRect().bottom)",c)
                 if not -2<=d<=60: bad.append("tab start"); print(w,how,c,"opens",d,"px from its start")
         print(w,"tabs open at their start: checked"); pg.close()
-    for w,font in ((w,f) for w in (320,360,412) for f in ("Inter,Roboto,Arial","Arial,'Liberation Sans'")):   # the six case charts in phone-like fonts: no text touches or leaves the chart
+    for w,font in ((w,f) for w in (320,360,412) for f in ("Inter,Roboto,Arial","Arial,'Liberation Sans'","'DejaVu Sans',Verdana")):   # the case charts in phone-like fonts: no text touches or leaves the chart
         pg=b.new_page(viewport={"width":w,"height":740}); pg.goto(U); pg.add_style_tag(content="body,body *{font-family:"+font+",sans-serif!important}"); pg.click("#t-ground")
-        for i in range(6):
+        for i in range(pg.evaluate("D.calls.length")):
             pg.evaluate("i=>{cur=i;kase()}",i); pg.wait_for_timeout(80); c=pg.evaluate(TEXT); bad+=c
             if c: print(w,"case",i+1,c)
         print(w,"case charts: checked"); pg.close()
+    for w,h in ((360,660),(1280,800)):   # the price-tag game: one line above the boxes gives the answer and the next step, and stays on screen
+        pg=b.new_page(viewport={"width":w,"height":h}); pg.goto(U); pg.click("#t-meter"); T=pg.evaluate("D.tags.map(t=>[t[0],t[3]])"); B=pg.evaluate("D.ladder.map(s=>s[0])")
+        seen="()=>{const a=document.querySelector('#now').getBoundingClientRect(),n=document.querySelector('nav').getBoundingClientRect();return a.top>=n.bottom-1&&a.bottom<=innerHeight}"
+        for i,(nm,k) in enumerate(T):
+            pg.click(f'#tray [data-i="{i}"]'); pg.wait_for_timeout(60)
+            if nm not in pg.inner_text("#now") or "tap the box" not in pg.inner_text("#now"): bad.append("game: next step not shown")
+            pg.locator(f'#steps [data-k="{k if i%2 else (0 if k else 1)}"] .hd').click(); pg.wait_for_timeout(150); s=pg.inner_text("#now")
+            if f"{nm} counts {B[k]}" not in s or ("Right" in s)!=bool(i%2): bad.append("game: wrong answer text"); print(w,nm,s)
+            if i<len(T)-1 and not pg.evaluate(seen): bad.append("game: line off screen"); print(w,nm,"the line is off screen")
+        pg.click("#ladB"); print(w,"price-tag game: checked"); pg.close()
     b.close(); sys.exit(1 if bad else 0)
