@@ -90,10 +90,20 @@ with sync_playwright() as p:
         for fee,cut,back in((8,25,60),(2,5,0),(40,50,100),(13,30,20)):
             for k,v in(("fee",fee),("cut",cut),("back",back)): pg.fill("#r-"+k,str(v))
             L=ledger(fee,cut,ren,back)
+            cost=pg.inner_text("#simC"); steps=pg.eval_on_selector_all("#ctl .wt b","e=>e.map(q=>q.textContent)"); yr=fee*.7*cut/100*back/100; t(all(abs((0 if q=="$0" else V(q))-yr*(4-i))<.0501 for i,q in enumerate(steps)) and (abs(V(re.search(r"\$[\d.]+M",cost)[0])-yr)<.0501 if yr>.005 else "saves the client nothing" in cost),("cost of waiting",fee,cut,back,cost,steps))
             for name,c,v in pg.eval_on_selector_all("#deals .deal","e=>e.map(d=>[d.querySelector('h3').textContent,...[...d.querySelectorAll('.two b')].map(x=>x.textContent)])"): t(abs(V(c)-L[name][0])<.0501 and abs(V(v)-L[name][1])<.0501,("calculator",ren,fee,cut,back,name,c,v,L[name]))
     # "Last full year" shows no part-year period
     pg.click('#segP [data-v="full"]'); pg.wait_for_timeout(200); q=pg.inner_text("#hero"); t(not re.search(r"(Jan|Apr|Jul|Sep)\b|qtr",q) and "not the whole market" in q,"full-year view"); pg.click('#segP [data-v="latest"]'); pg.wait_for_timeout(200); t("Jul\u2013Sep 2026" in pg.inner_text("#hero"),"latest view names its months")
     # one dot per firm in each chart, placed where the data says; the people rows and the grid of squares show the filed shares
+    # the chain 10, 5, 2, 0; where the biggest movers rank; four said and none filed; the number to use; one question for every firm
+    nums=pg.eval_on_selector_all("#fun>div","e=>e.map(d=>[+d.querySelector('b').textContent,d.querySelectorAll('i.on').length])"); t(nums==[[10,10],[5,5],[2,2],[0,0]] and split("dFull",4)[0]==5,("the chain",nums))
+    mv=sorted([x for x in YR if F[x["f"]]["dFull"]>=4],key=lambda x:-x["m"]); t(len(mv)==5,"five moved")
+    for i,k,top,hit,say in(("#rkG","r",5,2,"2 of 5"),("#rkM","gm",4,1,"1 of 4")):
+        al=[x["f"] for x in sorted([x for x in YR if x.get(k) is not None],key=lambda x:-x[k])]; want=[[x["f"],al.index(x["f"])+1,len(al)] for x in mv if x["f"] in al]
+        got=pg.eval_on_selector_all(i+" button","e=>e.map(b=>[b.dataset.f,[...b.querySelectorAll('.ln i')].findIndex(q=>q.classList.contains('on'))+1,b.querySelectorAll('.ln i').length])"); t(got==want and sum(w[1]<=top for w in want)==hit and say in pg.inner_text(i+" .win"),("ranks of the biggest movers",i,got,want))
+    t([q[2] for q in D["said4"]]==["25%","10%","6\u20137%","80%"] and len({tuple(q[7]) for q in D["said4"]})==4 and next(c for c in D["claims"] if c["f"]=="TCS")["v"][1]==D["said4"][3][3] and D["cog"][0][2][1][1]==D["said4"][1][3],"said, not filed"); pg.click("#t-said"); t(pg.locator("#sd button").count()==4 and "26.5%" in pg.inner_text("#wnB .use") and pg.locator("#wnB .use").count()==1,"the number to use"); t(D["wn"]["report text 2025"]==D["wn"]["report table 2024"],"the text repeats the year before"); pg.click("#t-verdict")
+    t(all(F[f]["ask"].endswith("?") and F[f]["ai"] for f in F) and len({F[f]["ask"] for f in F})==10 and "12.4-point" in F["Mphasis"]["ask"] and round(s("Mphasis","FY2026")-s("Mphasis","FY2025"),1)==12.4 and "13.7% to 7.4%" in F["LTM"]["ask"] and "57.9% to 52.4%" in F["Wipro"]["ask"] and "54%" in F["Infosys"]["ask"] and "7.4%" in F["Grid Dynamics"]["ask"] and round(s("Grid Dynamics","2025"),1)==7.4,"one question for every firm"); t(all(len(r[5])==3 and all(q.endswith("?") for q in r[5]) for r in D["roles"]),"three questions for every role")
+    pg.evaluate("document.querySelector('#scD').open=true"); pg.wait_for_timeout(150)
     for i,k,n in(("#pGr","r",10),("#pGm","gm",9)):
         dots=pg.eval_on_selector_all(i+" [data-f]","e=>e.map(g=>{const c=g.querySelectorAll('circle')[1];return[g.dataset.f,+c.getAttribute('cx'),+c.getAttribute('cy')]})"); t(len(dots)==n,(i,len(dots)))
         v={x["f"]:x for x in YR}; X=[(v[f]["m"],x) for f,x,y in dots]; Y=[(v[f][k],y) for f,x,y in dots]; fit=lambda P:(P[0][1]-P[1][1])/(P[0][0]-P[1][0])

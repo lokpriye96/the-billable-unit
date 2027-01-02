@@ -27,14 +27,14 @@ with sync_playwright() as p:
             pg.evaluate("document.querySelector('#tip').style.opacity=0"); shot(pg,f"{name}_{t}")
             o=pg.evaluate("document.documentElement.scrollWidth-innerWidth"); H=pg.evaluate("document.body.scrollHeight"); W=pg.evaluate("id=>document.getElementById(id).innerText.split(/\\s+/).length",t); print(name,t,"overflow",o,"height",H,"words",W); bad+=[(name,t)] if o>0 else []
         pg.click("#t-verdict"); pg.click('#segP [data-v="full"]'); pg.fill("#cut","5"); print(name,"full year, cut 5:",[pg.inner_text(f"#lanes .lane:nth-child({i}) .n b") for i in (1,2,3)]); pg.click('#ctl [data-y="5"]'); pg.fill("#r-cut","40"); pg.click("#replay"); pg.wait_for_timeout(3000); shot(pg,name+"_v2")
-        pg.click("#mo summary"); assert pg.locator("#mo .g4 button:visible").count()==4
+        pg.click("#mo summary"); assert pg.locator("#mo .g4 button:visible").count()==4; pg.click("#scD summary"); pg.wait_for_timeout(200)
         for s in ["#pGr [data-f=EPAM]","#pGm [data-f=Endava]","#two .chip","#sbW","#simW","#mo [data-i=\"1\"]","#sv [data-i=\"1\"]","#sv [data-i=\"4\"]","#bMeth"]: pg.locator(s).first.click(); pg.click("#dX")
         pg.click("#t-said"); pg.click("#bpoL"); pg.wait_for_timeout(100); assert pg.locator("#bpoP circle").count()==13; pg.click("#dX"); pg.click("#bpoC"); pg.click("#dX"); pg.click('#cog [data-i="2"]'); pg.click("#dX"); pg.click('#pf [data-s="Open"]'); pg.click("#prom .cl"); pg.wait_for_timeout(100); pg.screenshot(path=O/f"{name}_dlg.png"); pg.click("#dX"); pg.click("#docs .doc"); pg.click("#dX"); pg.click("#t-meter"); pg.wait_for_timeout(150); pg.click("#pPast [data-i=\"1\"]"); pg.click("#dX"); pg.click("#pPast [data-i=\"cap\"]"); pg.click("#dX"); pg.click("#pastB"); pg.click("#dX"); pg.focus("#pPast [data-i=\"1\"]"); pg.keyboard.press("Enter"); assert pg.inner_text("dialog[open] h2")=="WNS, fiscal 2012"; pg.keyboard.press("Escape"); print(name,"errors",errs); bad+=errs
     for w in (1280,1024,768,414,375,320):   # firm names and dots never sit on each other
         for font in ("",'"DejaVu Sans",Verdana'):   # the usual font, then a much wider one
             pg=b.new_page(viewport={"width":w,"height":800}); pg.goto(U)
             if font: pg.add_style_tag(content="body,body *{font-family:"+font+"!important}")
-            pg.wait_for_timeout(300); c=pg.evaluate(CLASH); print(w,"wide font," if font else "usual font,","labels that collide:",c); bad+=c; pg.close()
+            pg.click('.gbtns [data-n="4"]'); pg.click("#scD summary"); pg.wait_for_timeout(300); c=pg.evaluate(CLASH); print(w,"wide font," if font else "usual font,","labels that collide:",c); bad+=c; pg.close()
     for w,h in ((360,660),(1280,800)):   # from the bottom of any tab, the next tab opens at its start
         pg=b.new_page(viewport={"width":w,"height":h}); pg.goto(U); pg.wait_for_timeout(200)
         for how in ("tab","link","key"):

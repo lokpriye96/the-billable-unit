@@ -22,7 +22,7 @@ SAME = {f:p.replace("2022","2025") for f,p in BASE.items()}  # three years for e
 firms = {}
 for f,(kind,note,src,call) in C.FIRMS.items():
     rr = [r for r in rows if r["f"]==f]; get = lambda p: next(r for r in rr if r["p"]==p)
-    firms[f] = dict(call=call, kind=kind, note=note, src=src, ms=MEAS.get(f,"Fixed price"), unit=UNIT.get(f), base=BASE.get(f), full=LAST.get(f), latest=rr[-1]["p"])
+    firms[f] = dict(call=call, kind=kind, note=note, src=src, ms=MEAS.get(f,"Fixed price"), unit=UNIT.get(f), base=BASE.get(f), full=LAST.get(f), latest=rr[-1]["p"], ai=C.ASKV[f][0], ask=C.ASKV[f][1])
     if f in BASE: firms[f].update(dFull=round(get(LAST[f])["s"]-get(BASE[f])["s"],4), dSame=round(get(SAME[f])["s"]-get(BASE[f])["s"],4), dLatest=round(rr[-1]["s"]-get(BASE[f])["s"],4))
 gm = []
 for g in rd("gross_margin.csv"):
@@ -39,7 +39,7 @@ cig = [[r["period"],r["scope"],float(r["fixed_price_pct"])] for r in rd("coforge
 epw = {r["year"]:float(r["pct_without"]) for r in rd("epam_without_purchases.csv")}
 wn = {r["where"]+" "+r["fiscal_year"]:float(r["pct"]) for r in rd("wns_three_numbers.csv")}
 D = dict(cig=cig, epw=epw, wn=wn, rows=rows, firms=firms, gm=gm, gr=gr, near=near, more=more, units=UNIT, src={x["id"]:[x["title"],x["url"],x["kind"],x["publisher_site"]] for x in rd("sources.csv")}, cog=C.COG, claims=C.CLAIMS, shown=C.SHOWN,
-         ladder=C.LADDER, tags=C.TAGS, apart=C.APART, ready=C.READY, checks=C.CHECKS, calls=C.CALLS, roles=C.ROLES)
+         ladder=C.LADDER, tags=C.TAGS, apart=C.APART, ready=C.READY, checks=C.CHECKS, calls=C.CALLS, roles=C.ROLES, said4=C.SAID4)
 if __name__ == "__main__":
     t = (R/"src"/"template.html").read_text(encoding="utf-8")
     out = t.replace("/*DATA*/", json.dumps(D, ensure_ascii=False, separators=(",",":")).replace("</","<\\/"))

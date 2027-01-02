@@ -63,4 +63,23 @@ CALLS = [  # tab, question, options, index of the call, headline, why, what woul
  dict(k="Endava",q="How far can Endava's numbers be used?",o=["All of them","To June 2025","Not at all"],a=1,h="To June 2025, and no further.",w="The company has said later accounts will be restated.",x="The restated accounts.",g="stop",s=["dava25","davaR"]),
  dict(k="The big one",q="Does more fixed price mean outcome pricing?",o=["Yes","No"],a=1,h="No. Outcome work can sit inside fixed price, with no figure of its own.",w="Coforge, for one, counts outcome-based work in its fixed-price line. In July 2026 its CEO said 6% to 7% of revenue came from outcome-based contracts. The accounts do not show that number. So the same fixed-price share can mean two different deals.",x="Any large vendor filing outcome work as its own line.",g="files",s=["cofAR26","cofQ1","ctshQ3","acn"]),
 ]
-ROLES = [("I buy","Write the AI saving into the renewal clause now.","Test a renewal date","verdict","sim"),("I sell","File outcome work as its own number.","See who shows theirs","said","who"),("I set prices","Ask what is counted before what it costs.","See what prices count","meter","ladder")]
+ROLES = [  # role, one line, button, where it goes, three questions to take to a meeting
+ ("I buy","Write the AI saving into the renewal clause now.","Test a renewal date","verdict","sim",["Does your fee fall if our result is missed?","Who confirms the result: you, us or a third party?","In which year do we reopen the price, and how much of the AI saving comes back to us?"]),
+ ("I sell","File outcome work as its own number.","See who shows theirs","said","who",["Which outcome number can we show a client from our own accounts?","If we call a deal outcome-based, does our fee fall when the client's result is missed?","When AI cuts our work, who keeps the saving under each contract we sign?"]),
+ ("I set prices","Ask what is counted before what it costs.","See what prices count","meter","ladder",["What exactly does our price count: hours, usage, finished units or the client's result?","Was the starting point measured before we promised a result?","How much of our fee are we ready to lose if the result is missed?"])]
+SAID4 = [  # company, date, number as said, size of the ring, share of what, detail, grade, sources
+ ("McKinsey","November 2025","25%",25,"of its fees","McKinsey's UK managing partner told reporters this in London: about 25% of global fees. Some fixed cost parts remain in these fees. McKinsey's head of technology and AI said the model did not start because of AI. It is a private firm, and I found no accounts that show the split.","C",["mck"]),
+ ("Cognizant","18 May 2026","10%",10,"of its mix","The CEO said the mix is 50% fixed price and 10% outcome-based. He did not say what the total is. The filing has three contract lines, and none is called outcome.","B",["ctshJPM","ctshQ3"]),
+ ("Coforge","28 July 2026","6\u20137%",6.5,"of its revenue","The CEO said outcome-based contracts bring in 6% to 7% of revenue, at the current rate. The accounts count outcome-based work inside the fixed-price line and give no figure for it.","B",["cofQ1","cofAR26"]),
+ ("TCS","20 August 2026","80%",80,"of business-services contracts","The CEO told Reuters that about 80% of these contracts use outcome measures. That is a count of contracts in one part of the company, not a share of revenue. Recent accounts do not split revenue by contract type.","C",["tcsR","tcs26"])]
+ASKV = {  # firm: is it AI, in short; one question a client or an investor can ask
+ "Mphasis":("Not explained yet","How much of last year's 12.4-point jump in fixed price is paid only if the client's result is met?"),
+ "Globant":("Left open: it bought two companies","How much of your 2024 jump in fixed price came from GUT and Iteris?"),
+ "EPAM":("2024 is not explained yet","How much of your fixed-price work came with the companies you bought in 2024?"),
+ "LTM":("Another reason: maintenance work grew","Your purely fixed-price work fell from 13.7% to 7.4% of revenue. What took its place?"),
+ "Cognizant":("Not proven: it was already rising","Is the 10% your CEO calls outcome-based the same as your transaction work?"),
+ "Endava":("Little change to explain","When will you file the split for the periods after June 2025?"),
+ "Infosys":("Little change to explain","Your fixed-price share is 54%. How much of it is at risk if the client's result is missed?"),
+ "Grid Dynamics":("Little change to explain","Your fixed-fee share is 7.4%. When AI cuts the hours on the rest, does the client's bill fall too?"),
+ "Wipro":("Not shown: it was falling before ChatGPT","What took your fixed-price and volume share from 57.9% to 52.4% since 2022?"),
+ "Coforge":("Not shown: it bought Cigniti","What is your fixed-price share without Encora?")}
