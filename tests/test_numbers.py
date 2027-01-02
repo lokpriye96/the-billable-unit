@@ -58,6 +58,37 @@ def ids(o):
         for x in o: yield from ids(x)
     elif isinstance(o,str): yield o
 used={x for n in("rows","firms","gm","gr","near","more","cog","claims","shown","tags","apart","checks","calls") for x in ids(D[n])}; t({i for i in D["src"] if i not in used}<={"lunon","wnsDeal","wnsDeck","g25","g26","g26c3","wns18","wns20","wns21","wns22","wns25","wns12","wns15","wns17","hfs","hcl19","hcl21b","cra","mck","cigniti","hfsS"},"unused sources")
+# ---- plain words, the glossary and the three worked examples ----
+PL,TR,GO=D["plain"],{x["k"]:x for x in D["trail"]},{g[0]:g for g in D["gloss"]}
+t(list(PL)==["hero","sieve","marg","sim","s4","ask4","claims6","outs","wn3","who","ladder","past","unit","buy","test"] and all(len(x)==3 and all(4<=len(q.split())<=34 and q.endswith(".") for q in x) for x in PL.values()),"fifteen charts, three short answers each")
+d100=lambda v:int(v+.5); has=lambda k,i,*a:t(all(q in PL[k][i] for q in a),("plain words",k,a))
+has("hero",0,"In 2025",f"${d100(s('Cognizant','2025'))} of every $100","In 2022",f"about ${d100(s('Cognizant','2022'))}"); t((d100(s("Cognizant","2025")),d100(s("Cognizant","2022")))==(47,43),"47 and 43")
+has("sieve",0,"three of the five"); has("sieve",1,"any of the five"); has("marg",1,"Ten firms")
+has("ask4",0,"50%","58%","49.3%"); t([c[2][0][1] for c in D["cog"]]==[50,58,58,49.3],"what the leaders and the filing said")
+has("claims6",0,"six"); has("claims6",1,"three open"); t(len(D["claims"])==6 and [c["st"] for c in D["claims"]].count("Open")==3,"six claims, three open")
+has("outs",0,"March 2025",f"${d100(s('WNS (billed by headcount)','FY2025')-.03)} of every $100","Three years earlier",f"${d100(s('WNS (billed by headcount)','FY2022'))}"); t(round(100*966205/1314942,1)==73.5 and d100(100*966205/1314942)==73,"73 of every 100 from the amounts, before rounding")
+w3=list(D["wn"].values()); has("wn3",0,"Two documents give three answers","almost 5 points"); t(4.5<D["wn"]["report text 2025"]-D["wn"]["Capgemini slides 2025"]<5,"almost 5 points apart")
+has("who",0,"Ten firms","Five large ones"); has("ladder",1,"five public price pages"); t(len(D["tags"])==5,"five price pages")
+has("past",0,"$1.40 of every $100"); t(max(x["s"] for x in D["near"] if x["f"]=="WNS outcome-based")==1.4,"1.4% is the peak")
+m3=[x["s"] for x in D["near"] if x["f"]=="Mphasis transaction-based"]; has("unit",0,"March 2022",f"${d100(m3[0])} of every $100","Four years later",f"about ${d100(m3[-1])}"); t((d100(m3[0]),d100(m3[-1]))==(16,8) and abs(1949/1950-1)<.001,"16 and 8; at Cognizant 1,950 and 1,949")
+has("buy",0,"two in three","one in five"); has("buy",1,"304 executives"); t(abs(D["ready"][0][0]/100-2/3)<.02 and D["ready"][1][0]<20,"two in three, fewer than one in five")
+t(D["shows"][0]=="Five of the ten firms moved toward fixed price. Two moved away." and split("dFull",4)==(5,3,2) and split("dLatest",4)==(5,3,2) and D["shows"][1].startswith("Four companies") and len(D["said4"])==4 and len(D["shows"])==len(D["notproved"])==3,"shown and not proved")
+# the filed tables: every column adds up, the outlined line is the one behind the meter, and every sentence about it is recalculated
+WE=list(csv.DictReader(open(R/"data/worked_examples.csv",encoding="utf-8"))); cm={(x["firm"],x["period"]):x for x in csv.DictReader(open(R/"data/contract_mix.csv",encoding="utf-8"))}
+t(list(TR)==["Cognizant","WNS","Grid Dynamics"],"three examples")
+for k,x in TR.items():
+    L=[q for q in x["rows"] if q[0]!="Total"]; t(len(x["cols"])==len(x["docs"])==len(x["rows"][0])-1 and [e["source_id"] for e in WE if e["example"]==k and e["line"]==x["rows"][0][0]]==x["docs"],("documents",k))
+    for i,c in enumerate(x["cols"],1):
+        tot=next((q[i] for q in x["rows"] if q[0]=="Total"),100); t(abs(sum(q[i] for q in L if isinstance(q[i],(int,float)))-tot)<.001,("the filed lines add up",k,c)); p=x["rows"][x["pick"]]
+        if k!="WNS": y=cm[(k,c)]; t((float(y["amount"]),float(y["total"]),y["source_id"])==(p[i],tot,x["docs"][i-1]),("the outlined line is the one behind the meter",k,c))
+N2={x["y"]:x for x in D["near"] if x["f"]=="WNS outcome-based"}; p=TR["WNS"]["rows"][TR["WNS"]["pick"]]; t(p==["Outcome-based",N2[2012]["s"],N2[2017]["s"],"no line"] and [N2[2012]["src"],N2[2017]["src"]]==TR["WNS"]["docs"][:2] and next(x for x in D["near"] if x["f"].startswith("WNS others") and x["y"]==2018)["s"]==TR["WNS"]["rows"][-1][3],"WNS lines match the chart")
+t("$1.40 to 30 cents" in TR["WNS"]["say"] and "$43 to about $47" in TR["Cognizant"]["say"] and (d100(s("Grid Dynamics","2022")),d100(s("Grid Dynamics","2025")))==(8,7) and "$8, then about $7" in TR["Grid Dynamics"]["say"],"the sums in everyday words")
+t("1.4 points a year from 2018 to 2022" in TR["Cognizant"]["a"] and "1.6 a year" in TR["Cognizant"]["a"] and round((s("Cognizant","2022")-s("Cognizant","2018"))/4,1)==1.4 and round((s("Cognizant","2025")-s("Cognizant","2022"))/3,1)==1.6,"Cognizant's pace before and after")
+t("share of all revenue" in F["Grid Dynamics"]["note"] and abs(100*30521/411827-s("Grid Dynamics","2025"))<.001 and 378899+30521+2407==411827,"Grid Dynamics: a share of all revenue")
+t("the decrease in such revenue" in TR["WNS"]["a"] and h.count("the decrease in such revenue")==2,"WNS's own reason, same words in both places")
+# the glossary: every word the reader was promised, in short sentences, and no dotted word without a meaning
+t(len(GO)==len(D["gloss"]) and {"time and materials, T&M","full-time equivalent, FTE"}<={g[3] for g in GO.values()} and {"Fixed price","Transaction-based","Outcome-based","Revenue mix","Gross margin","Fiscal year","Billable unit"}<={g[2] for g in GO.values()} and all(len(g[4].split())<=26 for g in GO.values()),"glossary")
+t("47% share means $47" in GO["mix"][4] and 45-40==5 and "From 40% to 45% is 5 points" in GO["pt"][4] and "At 30%, $30 of every $100" in GO["gm"][4],"sums in the glossary"); dk=set(re.findall(r"data-w=[\\'\"]+(\w+)",h)); t(dk-{"how"}<=set(GO) and len(dk)>=17,("dotted words without a meaning",dk-set(GO)))
 text=re.sub(r"<script.*?</script>|<style.*?</style>","",h,flags=re.S).lower(); j=json.dumps(D).lower()
 import os
 words=["layoff","lorem","outcome-driven"]+(open(os.environ["PRIVATE_WORDS"]).read().split() if os.environ.get("PRIVATE_WORDS") else [])  # names that must never reach the page
@@ -102,7 +133,7 @@ with sync_playwright() as p:
         al=[x["f"] for x in sorted([x for x in YR if x.get(k) is not None],key=lambda x:-x[k])]; want=[[x["f"],al.index(x["f"])+1,len(al)] for x in mv if x["f"] in al]
         got=pg.eval_on_selector_all(i+" button","e=>e.map(b=>[b.dataset.f,[...b.querySelectorAll('.ln i')].findIndex(q=>q.classList.contains('on'))+1,b.querySelectorAll('.ln i').length])"); t(got==want and sum(w[1]<=top for w in want)==hit and say in pg.inner_text(i+" .win"),("ranks of the biggest movers",i,got,want))
     t([q[2] for q in D["said4"]]==["25%","10%","6\u20137%","80%"] and len({tuple(q[7]) for q in D["said4"]})==4 and next(c for c in D["claims"] if c["f"]=="TCS")["v"][1]==D["said4"][3][3] and D["cog"][0][2][1][1]==D["said4"][1][3],"said, not filed"); pg.click("#t-said"); t(pg.locator("#sd button").count()==4 and "26.5%" in pg.inner_text("#wnB .use") and pg.locator("#wnB .use").count()==1,"the number to use"); t(D["wn"]["report text 2025"]==D["wn"]["report table 2024"],"the text repeats the year before"); pg.click("#t-verdict")
-    t(all(F[f]["ask"].endswith("?") and F[f]["ai"] for f in F) and len({F[f]["ask"] for f in F})==10 and "12.4-point" in F["Mphasis"]["ask"] and round(s("Mphasis","FY2026")-s("Mphasis","FY2025"),1)==12.4 and "13.7% to 7.4%" in F["LTM"]["ask"] and "57.9% to 52.4%" in F["Wipro"]["ask"] and "54%" in F["Infosys"]["ask"] and "7.4%" in F["Grid Dynamics"]["ask"] and round(s("Grid Dynamics","2025"),1)==7.4,"one question for every firm"); t(all(len(r[5])==3 and all(q.endswith("?") for q in r[5]) for r in D["roles"]),"three questions for every role")
+    t(all(F[f]["ask"].endswith("?") and F[f]["ai"] for f in F) and len({F[f]["ask"] for f in F})==10 and "12.4-point" in F["Mphasis"]["ask"] and round(s("Mphasis","FY2026")-s("Mphasis","FY2025"),1)==12.4 and "13.7% to 7.4%" in F["LTM"]["ask"] and "57.9% to 52.4%" in F["Wipro"]["ask"] and "54%" in F["Infosys"]["ask"] and "7.4%" in F["Grid Dynamics"]["ask"] and round(s("Grid Dynamics","2025"),1)==7.4,"one question for every firm"); TOP={"What is counted","Guarantee","Quality","Proof","Full cost","If it fails","AI saving"}; t(all(len(r[5])==7 and {q[0] for q in r[5]}==TOP and all(q[1].endswith("?") and len(q[1].split())<=20 for q in r[5]) for r in D["roles"]) and len({q[1] for r in D["roles"] for q in r[5]})==21,"seven questions for every role, one on each topic")
     pg.evaluate("document.querySelector('#scD').open=true"); pg.wait_for_timeout(150)
     for i,k,n in(("#pGr","r",10),("#pGm","gm",9)):
         dots=pg.eval_on_selector_all(i+" [data-f]","e=>e.map(g=>{const c=g.querySelectorAll('circle')[1];return[g.dataset.f,+c.getAttribute('cx'),+c.getAttribute('cy')]})"); t(len(dots)==n,(i,len(dots)))
@@ -123,6 +154,30 @@ with sync_playwright() as p:
     t(len(st)==5*3**5 and seen=={1,2,3,4,5},("contract test states",len(st)))
     pg.click("#t-ground"); t((pg.locator("#dots i.on").count(),pg.locator("#dots i").count())==(10,17) and "10 of 17" in pg.inner_text("#ground"),"comment count"); pg.click("#cntB"); z3=[int(v) for v in re.findall(r"^(\d+)$",pg.inner_text("dialog[open] dl"),re.M)]; t(z3==[10,1,6] and sum(z3)==17,("how the comments were counted",z3)); pg.keyboard.press("Escape"); t(pg.eval_on_selector_all("#ground a.lk","e=>e.map(a=>a.href.match(/activity:(\\d+)/)[1])")==["7540770381884801024","7543671948434911232"],"links to the two posts"); pg.click("#t-said")
     st=[c["st"] for c in D["claims"]]; t("Six claims, graded. One has held up so far." in pg.inner_text("#said") and st.count("Kept so far")==1 and len(st)==6,"claims headline")
+    # the additions, used as a visitor would: nothing open at first, one switch opens all, the trail follows the data, questions lead back to their finding
+    pg.click("#t-verdict"); op="document.querySelectorAll('.pw[open]').length"; t(pg.evaluate(op)==0 and pg.locator(".pw").count()==15,"explanations start closed"); pg.click("#pwB"); t(pg.evaluate(op)==15 and pg.get_attribute("#pwB","aria-pressed")=="true","one switch opens all"); pg.reload(); pg.wait_for_timeout(200); t(pg.evaluate(op)==15,"and it is remembered"); pg.click("#pwB"); t(pg.evaluate(op)==0,"and closes all")
+    for k,x in PL.items(): t(pg.evaluate("k=>[...document.querySelectorAll('#'+k+' > .pw p')].map(e=>e.textContent)",k)==x,("plain words sit under their own chart",k))
+    st20=pg.inner_text("#go20").split(); t(len(st20)<=80 and all(q in " ".join(st20) for q in("clients","vendors","AI can now","accounts","who keeps the saving")),("the project in 20 seconds",len(st20)))
+    pg.click("#goTr"); pg.wait_for_timeout(150); t(pg.evaluate("(()=>{const r=document.querySelector('#trail').getBoundingClientRect(),n=document.querySelector('nav').getBoundingClientRect();return r.top>=n.bottom-2&&r.top<innerHeight/3})()"),"the link opens the worked examples")
+    for i,(k,x) in enumerate(TR.items()):
+        pg.click(f'#trP [data-i="{i}"]'); q=pg.inner_text("#trail"); p=x["rows"][x["pick"]]; sh=[p[1],p[2]] if x["pct"] else [100*p[j]/x["rows"][-1][j] for j in(1,2)]; mv2=sh[1]-sh[0]
+        t(all(w in q for w in(f"{sh[0]:.1f}%",f"{sh[1]:.1f}%",f"{'+' if mv2>0 else chr(8722)}{abs(mv2):.1f} points",x["lesson"],x["end"],x["ask"])) and pg.eval_on_selector_all("#trL a","e=>e.map(a=>a.href)")==[D["src"][d][1] for d in x["docs"]] and pg.inner_text("#trL .pick th")==p[0] and pg.locator("#trL .pick").count()==1,("worked example",k,q[:200]))
+        wd=pg.eval_on_selector_all("#trL .sm1 i","e=>e.map(a=>parseFloat(a.style.width))"); t(all(abs(a-100*b/max(sh))<.01 for a,b in zip(wd,sh)),("bars",k,wd))
+    for i,role in enumerate(D["roles"]):
+        pg.click(f'#role [data-i="{i}"]'); t(pg.eval_on_selector_all("#mtL li span","e=>e.map(a=>a.textContent)")==[q[1] for q in role[5][:3]],"three first"); pg.click("#mtD"); t(pg.eval_on_selector_all("#mtL li span","e=>e.map(a=>a.textContent)")==[q[1] for q in role[5]] and "seven" in pg.inner_text("#mtH"),"then seven"); pg.click("#mtD")
+    for k,tab in(("test","meter"),("ladder","meter"),("sim","verdict"),("s4","said")):
+        ri,qi=next((a,b) for a,ro in enumerate(D["roles"]) for b,q in enumerate(ro[5]) if q[2]==k); pg.click("#t-ground"); pg.click(f'#role [data-i="{ri}"]')
+        if qi>2: pg.click("#mtD")
+        pg.click(f'#mtL [data-to="{k}"]'); pg.wait_for_timeout(120); t(pg.is_visible("#"+tab) and pg.evaluate("k=>{const r=document.querySelector('#'+k).getBoundingClientRect();return r.top>40&&r.top<innerHeight*.6}",k),("a question leads back to its finding",k))
+        if qi>2: pg.click("#t-ground"); pg.click("#mtD")
+    pg.click("#bGl"); q=pg.inner_text("dialog[open]"); t(all(g[2] in q and g[4] in q for g in D["gloss"]),"glossary shows every word"); pg.keyboard.press("Escape")
+    for tab in("verdict","said","meter","ground"):   # every dotted word a reader can see shows its own meaning by tap and by keyboard
+        pg.click("#t-"+tab); pg.wait_for_timeout(80); ws=pg.locator(f"#{tab} .gw:visible"); t(ws.count()>=1,("dotted words",tab))
+        for i in range(ws.count()):
+            e=ws.nth(i); k=e.get_attribute("data-w"); want="Any word that looks like this" if k=="how" else GO[k][4]; e.click(); t(want in pg.inner_text("#tip") and pg.evaluate("+document.querySelector('#tip').style.opacity")==1,("tap",k)); pg.keyboard.press("Escape"); t(pg.evaluate("+document.querySelector('#tip').style.opacity")==0,"Escape closes it")
+            e.focus(); pg.wait_for_timeout(190); pg.keyboard.press("Enter"); t(want in pg.inner_text("#tip") and pg.evaluate("+document.querySelector('#tip').style.opacity")==1,("keyboard",k)); pg.keyboard.press("Escape")
+    # a keyboard user who tabs to a dotted word off the screen: the page scrolls, and the meaning still shows
+    pg.click("#t-said"); pg.evaluate("scrollTo(0,0)"); pg.wait_for_timeout(100); pg.evaluate("document.querySelector('#cog .qa:last-child').focus()"); pg.wait_for_timeout(200); pg.keyboard.press("Tab"); pg.wait_for_timeout(450); t(pg.evaluate("document.activeElement.dataset.w")=="tx" and GO["tx"][4] in pg.inner_text("#tip") and pg.evaluate("+document.querySelector('#tip').style.opacity")==1,"tab to a dotted word")
     b.close()
 for w in("market-wide","one step below","one step short","per finished item","pay per unit"): t(w not in h.lower() and w not in rd.lower(),w)
 for f in("73.5%","28.8%","26.5%","49.0%","under 45%","8.9%","49.3%","$106.6M","44.3%","32.4%","$0.99","$1.50","$0.09","57%","10 of 17","15.1%","62.0%","53.1%","−8.2","non-linear","Encora","Maximus","Zendesk","TCS","CI&T, 11","11 Aug","19 Nov","Capgemini","expect to sign","1.4%","McKinsey","KPIT","fastest grower","16.0"):

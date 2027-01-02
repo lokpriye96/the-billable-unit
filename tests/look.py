@@ -6,6 +6,8 @@ def shot(pg,n):
     pg.evaluate("document.querySelector('nav').style.position='static'"); pg.screenshot(path=O/f"{n}.png",full_page=True); pg.evaluate("document.querySelector('nav').style.position=''")
 CLASH="""()=>['#pGr','#pGm'].flatMap(i=>{const b=[...document.querySelectorAll(i+' [data-f]')].flatMap(g=>{const t=g.querySelector('text').getBoundingClientRect(),c=g.querySelectorAll('circle')[1].getBoundingClientRect();return[[g.dataset.f,'name',t],[g.dataset.f,'dot',c]]}).concat([...document.querySelectorAll(i+' svg text')].filter(e=>!e.closest('[data-f]')).map(e=>[e.textContent,'axis text',e.getBoundingClientRect()])),o=[];b.forEach((a,n)=>b.slice(n+1).forEach(c=>{if(a[0]!==c[0]&&a[2].left<c[2].right-1&&c[2].left<a[2].right-1&&a[2].top+3<c[2].bottom-3&&c[2].top+3<a[2].bottom-3)o.push(i+' '+a[0]+' '+a[1]+' / '+c[0]+' '+c[1])}));return o})"""
 TEXT="""()=>{const o=[];document.querySelectorAll('#case svg').forEach(s=>{const sb=s.getBoundingClientRect(),t=[...s.querySelectorAll('text')].filter(e=>e.textContent.trim()).map(e=>[e.textContent,e.getBoundingClientRect()]);t.forEach((a,i)=>{if(a[1].left<sb.left-2||a[1].right>sb.right+2)o.push('outside: '+a[0]);t.slice(i+1).forEach(c=>{if(a[1].left<c[1].right-1&&c[1].left<a[1].right-1&&a[1].top+3<c[1].bottom-3&&c[1].top+3<a[1].bottom-3)o.push('touch: '+a[0]+' / '+c[0])})})});return o}"""
+# the additions: nothing wider than the screen, no text outside its box, no table cut off
+FIT="""()=>{const o=[];if(document.documentElement.scrollWidth>innerWidth)o.push('sideways');document.querySelectorAll('#go20>div,.pg>div,.tr>div,.ev2>div,.mt,#dlg[open]').forEach(b=>{if(!b.getClientRects().length)return;const B=b.getBoundingClientRect();b.querySelectorAll('*').forEach(e=>{if(!e.getClientRects().length||!e.textContent.trim())return;const r=e.getBoundingClientRect();if(r.right>B.right+1||r.left<B.left-1)o.push('outside: '+e.textContent.trim().slice(0,40))})});return[...new Set(o)]}"""
 with sync_playwright() as p:
     b=p.chromium.launch(executable_path="/usr/bin/google-chrome",args=["--no-sandbox"]); bad=[]
     for name,w,h,dark in [("d",1280,900,0),("m",375,800,0),("k",1280,900,1)]:
@@ -53,6 +55,17 @@ with sync_playwright() as p:
             pg.evaluate("i=>{cur=i;kase()}",i); pg.wait_for_timeout(80); c=pg.evaluate(TEXT); bad+=c
             if c: print(w,"case",i+1,c)
         print(w,"case charts: checked"); pg.close()
+    for w in (320,360,390,412,768,1024,1280):   # the additions at seven widths, in three fonts, all open
+        for font in ("","Arial,'Liberation Sans'","'DejaVu Sans',Verdana"):
+            pg=b.new_page(viewport={"width":w,"height":800}); pg.goto(U+"?plain"); f0=[]
+            if font: pg.add_style_tag(content="body,body *{font-family:"+font+",sans-serif!important}")
+            pg.click('.gbtns [data-n="4"]'); pg.wait_for_timeout(200)
+            for t in ("verdict","said","meter","ground"): pg.click("#t-"+t); pg.wait_for_timeout(120); f0+=pg.evaluate(FIT)
+            for i in range(3): pg.click(f'#trP [data-i="{i}"]'); pg.wait_for_timeout(60); f0+=pg.evaluate(FIT)
+            pg.click("#mtD"); pg.wait_for_timeout(60); f0+=pg.evaluate(FIT); pg.click("#bGl"); pg.wait_for_timeout(80); f0+=pg.evaluate(FIT); pg.click("#dX"); bad+=f0
+            if f0: print(w,font[:12] or "usual","additions:",f0[:4])
+            pg.close()
+        print(w,"additions: checked")
     for w,h in ((360,660),(1280,800)):   # the price-tag game: one line above the boxes gives the answer and the next step, and stays on screen
         pg=b.new_page(viewport={"width":w,"height":h}); pg.goto(U); pg.click("#t-meter"); T=pg.evaluate("D.tags.map(t=>[t[0],t[3]])"); B=pg.evaluate("D.ladder.map(s=>s[0])")
         seen="()=>{const a=document.querySelector('#now').getBoundingClientRect(),n=document.querySelector('nav').getBoundingClientRect();return a.top>=n.bottom-1&&a.bottom<=innerHeight}"

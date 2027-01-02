@@ -38,8 +38,11 @@ more = [dict(f=r["firm"], k=r["kind"], a=float(r["fy2022_pct"]), b=float(r["fy20
 cig = [[r["period"],r["scope"],float(r["fixed_price_pct"])] for r in rd("coforge_cigniti.csv")]
 epw = {r["year"]:float(r["pct_without"]) for r in rd("epam_without_purchases.csv")}
 wn = {r["where"]+" "+r["fiscal_year"]:float(r["pct"]) for r in rd("wns_three_numbers.csv")}
+num = lambda v: None if v=="" else v if not re.fullmatch(r"[\d.]+",v) else float(v) if "." in v else int(v)
+ex = rd("worked_examples.csv")
+trail = [dict(x, rows=[[ln]+[num(next(e["value"] for e in ex if e["example"]==x["k"] and e["line"]==ln and e["period"]==p)) for p in x["cols"]] for ln in dict.fromkeys(e["line"] for e in ex if e["example"]==x["k"])]) for x in C.TRAIL]
 D = dict(cig=cig, epw=epw, wn=wn, rows=rows, firms=firms, gm=gm, gr=gr, near=near, more=more, units=UNIT, src={x["id"]:[x["title"],x["url"],x["kind"],x["publisher_site"]] for x in rd("sources.csv")}, cog=C.COG, claims=C.CLAIMS, shown=C.SHOWN,
-         ladder=C.LADDER, tags=C.TAGS, apart=C.APART, ready=C.READY, checks=C.CHECKS, calls=C.CALLS, roles=C.ROLES, said4=C.SAID4)
+         ladder=C.LADDER, tags=C.TAGS, apart=C.APART, ready=C.READY, checks=C.CHECKS, calls=C.CALLS, roles=C.ROLES, said4=C.SAID4, gloss=C.GLOSS, plain=C.PLAIN, trail=trail, shows=C.SHOWS, notproved=C.NOTPROVED)
 if __name__ == "__main__":
     t = (R/"src"/"template.html").read_text(encoding="utf-8")
     out = t.replace("/*DATA*/", json.dumps(D, ensure_ascii=False, separators=(",",":")).replace("</","<\\/"))

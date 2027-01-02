@@ -25,6 +25,8 @@ Independent research on public data by Utkarsh Saxena. Ten IT services firms, 20
 
 ## What you can do on the page
 
+- Read the project in 20 seconds: who pays whom, why AI matters, what was checked and what it tries to settle.
+- New to IT contracts? One switch explains every chart in plain words: what it means, what it cannot tell you and why it matters. Dotted words show their meaning, and a glossary lists them all.
 - Start with one picture of why the contract decides who gains from AI.
 - Guess first, then see what the filings show.
 - Move the cut-off and watch the verdict change.
@@ -36,7 +38,9 @@ Independent research on public data by Utkarsh Saxena. Ten IT services firms, 20
 - See four companies that gave an outcome number. None was found in their accounts.
 - Test any deal and get one of five levels, from paying for work to an outcome contract.
 - Vote on seven close calls before reading mine.
-- Copy three questions for your next meeting, by role.
+- See what the evidence shows and what it does not prove.
+- Copy three questions for your next meeting, or all seven, by role. Each one links back to the finding it comes from.
+- Follow three worked examples, Cognizant, WNS and Grid Dynamics, from the line in the filing to the sum, the doubt and the conclusion.
 
 ## Method
 
@@ -44,6 +48,7 @@ Independent research on public data by Utkarsh Saxena. Ten IT services firms, 20
 - **Grades.** A: filed or reported by the company. B: said by the company, or calculated from its numbers. C: from a third party.
 - **Starting point.** 2022 is a reference point, not a year without AI. ChatGPT launched on 30 November 2022. The page uses calendar 2022, or the year to March or June 2022. "Last full year" is twelve months for every firm.
 - **Dates.** Every company claim carries the exact date it was made and was re-checked at source on 1 and 2 January 2027.
+- **Worked examples.** `data/worked_examples.csv` holds the full contract table as printed in each of the seven filings used.
 - **Why these ten.** They publish how clients pay, with a 2022 starting point and a later full year. TCS, HCLTech, Accenture, Capgemini and Tech Mahindra do not publish a comparable split. Birlasoft, Happiest Minds, KPIT and LTTS were added afterwards to test the choice. Fourteen firms are still not a sample of the whole industry.
 
 ## Limits
@@ -66,7 +71,7 @@ Independent research on public data by Utkarsh Saxena. Ten IT services firms, 20
 
 | Check | What it proves |
 |---|---|
-| `tests/test_numbers.py` | Recomputes every share, headline and score, and proves each tracked fact sits on one tab only |
+| `tests/test_numbers.py` | Recomputes every share, headline and score, every number in the plain-words text and every filed table in the worked examples, and proves each tracked fact sits on one tab only |
 | `tests/look.py` | Uses every control at desktop and phone size, light and dark, and fails on errors or sideways scrolling |
 | `tools/check_links.py` | Opens every source link, on each change and every Monday. A dead page fails the check; sites that refuse robots, such as sec.gov, are listed to open by hand |
 | `tools/check_live.py` | Proves the live site serves exactly the files in `docs/`, after each publish and daily |

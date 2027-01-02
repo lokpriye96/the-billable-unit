@@ -26,7 +26,7 @@ S = {  # id: (title, url)
  "wns17": ("WNS Form 20-F, fiscal 2017", "https://www.sec.gov/Archives/edgar/data/0001356570/000119312517217859/d369012d20f.htm"),
  "ctsh18": ("Cognizant Q4 2018 results presentation", "https://cognizant.q4cdn.com/123993165/files/doc_presentations/2018/q4-earnings-presentation.pdf"),
  "ctsh19": ("Cognizant 2019 Form 10-K", "https://cognizant.q4cdn.com/123993165/files/doc_financials/2019/q4/cognizant-2019-10k.pdf"),
- "ctshK": ("Cognizant Form 10-K, 2022", "https://www.sec.gov/Archives/edgar/data/1058290/000105829023000027/Financial_Report.xlsx"),
+ "ctshK": ("Cognizant Form 10-K, 2022", "https://www.sec.gov/Archives/edgar/data/1058290/000105829023000027/R47.htm"),
  "ctsh25": ("Cognizant 2025 Form 10-K, revenue by contract type", "https://www.sec.gov/Archives/edgar/data/1058290/000105829026000008/R48.htm"),
  "ctshQ3": ("Cognizant Form 10-Q, September 2026", "https://www.sec.gov/Archives/edgar/data/1058290/000105829026000041/R24.htm"),
  "ctshAR23": ("Cognizant 2023 annual report", "https://www.cognizant.com/en_us/about/documents/2023-annual-report.pdf"),
@@ -287,3 +287,10 @@ w("second_filing.csv",["firm","period","amount_or_pct","total","second_filing","
  ["Mphasis","FY2021",24794.45,96920.37,"Consolidated accounts, year to March 2021","https://www.mphasis.com/content/dam/mphasis-com/global/en/investors/financial-results/2021/consolidated-financial-statements-group-q4-2021.pdf"],
  ["Mphasis","FY2024",42095.6,133340.05,"Consolidated accounts, year to March 2025","https://www.mphasis.com/content/dam/mphasis-com/global/en/investors/financial-results/2025/q4-consolidated-financial-statements-group.pdf"],
  ["Mphasis","FY2025",45434.08,142233.68,"Consolidated accounts, year to March 2025","https://www.mphasis.com/content/dam/mphasis-com/global/en/investors/financial-results/2025/q4-consolidated-financial-statements-group.pdf"]])
+# Three worked examples: the whole contract table as printed in each filing, opened again on 2 January 2027. An empty value means the filing has no such line that year
+E = [
+ ("Cognizant", "US$ million", [("2022","ctshK"),("2025","ctsh25")], [("Time-and-materials",9179,9149),("Fixed-price",8299,10010),("Transaction or volume-based",1950,1949),("Total",19428,21108)]),
+ ("WNS", "% of revenue", [("Fiscal 2012","wns12"),("Fiscal 2017","wns17"),("Fiscal 2018","wns18")], [("Full-time-equivalent","51.2","71.8","62.5"),("Transaction","38.5","17.7","18.7"),("Subscription","","","7.8"),("Fixed price","5.4","4.5","5.2"),("Outcome-based","1.4","0.3","no line"),("Others","3.5","5.7","5.8")]),
+ ("Grid Dynamics", "US$ thousand", [("2022","gdyn22"),("2025","gdyn25")], [("Time-and-material",285916,378899),("Fixed-fee",24566,30521),("Other revenues","",2407),("Total",310482,411827)]),
+]
+w("worked_examples.csv",["example","unit","line","period","value","source_id"],[[k,u,ln[0],p,ln[i+1],s] for k,u,ps,lns in E for ln in lns for i,(p,s) in enumerate(ps)])

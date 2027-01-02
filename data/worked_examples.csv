@@ -1,0 +1,35 @@
+example,unit,line,period,value,source_id
+Cognizant,US$ million,Time-and-materials,2022,9179,ctshK
+Cognizant,US$ million,Time-and-materials,2025,9149,ctsh25
+Cognizant,US$ million,Fixed-price,2022,8299,ctshK
+Cognizant,US$ million,Fixed-price,2025,10010,ctsh25
+Cognizant,US$ million,Transaction or volume-based,2022,1950,ctshK
+Cognizant,US$ million,Transaction or volume-based,2025,1949,ctsh25
+Cognizant,US$ million,Total,2022,19428,ctshK
+Cognizant,US$ million,Total,2025,21108,ctsh25
+WNS,% of revenue,Full-time-equivalent,Fiscal 2012,51.2,wns12
+WNS,% of revenue,Full-time-equivalent,Fiscal 2017,71.8,wns17
+WNS,% of revenue,Full-time-equivalent,Fiscal 2018,62.5,wns18
+WNS,% of revenue,Transaction,Fiscal 2012,38.5,wns12
+WNS,% of revenue,Transaction,Fiscal 2017,17.7,wns17
+WNS,% of revenue,Transaction,Fiscal 2018,18.7,wns18
+WNS,% of revenue,Subscription,Fiscal 2012,,wns12
+WNS,% of revenue,Subscription,Fiscal 2017,,wns17
+WNS,% of revenue,Subscription,Fiscal 2018,7.8,wns18
+WNS,% of revenue,Fixed price,Fiscal 2012,5.4,wns12
+WNS,% of revenue,Fixed price,Fiscal 2017,4.5,wns17
+WNS,% of revenue,Fixed price,Fiscal 2018,5.2,wns18
+WNS,% of revenue,Outcome-based,Fiscal 2012,1.4,wns12
+WNS,% of revenue,Outcome-based,Fiscal 2017,0.3,wns17
+WNS,% of revenue,Outcome-based,Fiscal 2018,no line,wns18
+WNS,% of revenue,Others,Fiscal 2012,3.5,wns12
+WNS,% of revenue,Others,Fiscal 2017,5.7,wns17
+WNS,% of revenue,Others,Fiscal 2018,5.8,wns18
+Grid Dynamics,US$ thousand,Time-and-material,2022,285916,gdyn22
+Grid Dynamics,US$ thousand,Time-and-material,2025,378899,gdyn25
+Grid Dynamics,US$ thousand,Fixed-fee,2022,24566,gdyn22
+Grid Dynamics,US$ thousand,Fixed-fee,2025,30521,gdyn25
+Grid Dynamics,US$ thousand,Other revenues,2022,,gdyn22
+Grid Dynamics,US$ thousand,Other revenues,2025,2407,gdyn25
+Grid Dynamics,US$ thousand,Total,2022,310482,gdyn22
+Grid Dynamics,US$ thousand,Total,2025,411827,gdyn25

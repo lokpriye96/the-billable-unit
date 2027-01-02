@@ -9,7 +9,7 @@ FIRMS = {  # kind, short note, sources, judgement call index
  "LTM": ("IT services, India", "The line is everything not billed by the hour, maintenance and product sales included. Without product sales, the rise is at least 4.8 points.", ["ltm23","ltm26"], None),
  "Endava": ("Software engineering, UK", "The line stops at June 2025. Endava will restate later quarters and says the year to June 2025 is not affected.", ["dava25","davaR"], 5),
  "Infosys": ("IT services, India", "Filed in whole percentages, so small moves stay hidden.", ["infyH1"], None),
- "Grid Dynamics": ("Software engineering, US", "Share of hourly plus fixed-fee revenue. Even its fixed-fee revenue is recorded by the hours worked.", ["gdyn25","gdynQ3"], None),
+ "Grid Dynamics": ("Software engineering, US", "Fixed fee as a share of all revenue. Even its fixed-fee revenue is recorded by the hours worked.", ["gdyn25","gdynQ3"], None),
  "Wipro": ("IT services, India", "Fixed price and volume work share one line. Product sales, under 1% of revenue since 2022, are left out in every year. Capco, bought in 2021, is a consulting firm.", ["wit26","capco"], 3),
  "Coforge": ("IT services, India", "This line also holds fixed-monthly, transaction-based and outcome-based work. Between its 2022 and 2026 accounts, fixed-capacity work moved from this line to the hourly one. The September 2026 quarter includes Encora, added from 1 May 2026; the full-year view leaves it out. From the year to March 2025, a business sold in April 2025 is left out, which moves the share by 0.2 points.", ["cofAR22","cofAR26","cof27","encora"], 4),
 }
@@ -63,10 +63,33 @@ CALLS = [  # tab, question, options, index of the call, headline, why, what woul
  dict(k="Endava",q="How far can Endava's numbers be used?",o=["All of them","To June 2025","Not at all"],a=1,h="To June 2025, and no further.",w="The company has said later accounts will be restated.",x="The restated accounts.",g="stop",s=["dava25","davaR"]),
  dict(k="The big one",q="Does more fixed price mean outcome pricing?",o=["Yes","No"],a=1,h="No. Outcome work can sit inside fixed price, with no figure of its own.",w="Coforge, for one, counts outcome-based work in its fixed-price line. In July 2026 its CEO said 6% to 7% of revenue came from outcome-based contracts. The accounts do not show that number. So the same fixed-price share can mean two different deals.",x="Any large vendor filing outcome work as its own line.",g="files",s=["cofAR26","cofQ1","ctshQ3","acn"]),
 ]
-ROLES = [  # role, one line, button, where it goes, three questions to take to a meeting
- ("I buy","Write the AI saving into the renewal clause now.","Test a renewal date","verdict","sim",["Does your fee fall if our result is missed?","Who confirms the result: you, us or a third party?","In which year do we reopen the price, and how much of the AI saving comes back to us?"]),
- ("I sell","File outcome work as its own number.","See who shows theirs","said","who",["Which outcome number can we show a client from our own accounts?","If we call a deal outcome-based, does our fee fall when the client's result is missed?","When AI cuts our work, who keeps the saving under each contract we sign?"]),
- ("I set prices","Ask what is counted before what it costs.","See what prices count","meter","ladder",["What exactly does our price count: hours, usage, finished units or the client's result?","Was the starting point measured before we promised a result?","How much of our fee are we ready to lose if the result is missed?"])]
+# what to do next, by role. Each question: topic, words, and the finding on this page that it comes from
+ROLES = [
+ ["I buy", "Write the AI saving into the renewal clause now.", "Test a renewal date", "verdict", "sim", [
+  ["Guarantee", "Does your fee fall if our result is missed?", "test"],
+  ["Proof", "Who confirms the result: you, us or a third party?", "test"],
+  ["AI saving", "In which year do we reopen the price, and how much of the AI saving comes back to us?", "sim"],
+  ["What is counted", "What exactly do we pay for: hours, finished items or our own result?", "ladder"],
+  ["Quality", "How do we check quality, and who pays to redo poor work?", "ladder"],
+  ["Full cost", "What is the full cost, with AI usage, set-up and human checks?", "sim"],
+  ["If it fails", "If the result is missed, which causes are yours and which are ours?", "test"]]],
+ ["I sell", "File outcome work as its own number.", "See who shows theirs", "said", "who", [
+  ["Proof", "Which outcome number can we show a client from our own accounts?", "s4"],
+  ["Guarantee", "If we call a deal outcome-based, does our fee fall when the client's result is missed?", "test"],
+  ["AI saving", "When AI cuts our work, who keeps the saving under each contract we sign?", "sim"],
+  ["What is counted", "Which unit can both sides count without an argument?", "ladder"],
+  ["Quality", "What quality do we promise, and what does it cost us to redo poor work?", "ladder"],
+  ["Full cost", "Does our price cover AI usage, human checks and the risk of a missed result?", "sim"],
+  ["If it fails", "What must the client do on time, so that we do not pay for their delay?", "test"]]],
+ ["I set prices", "Ask what is counted before what it costs.", "See what prices count", "meter", "ladder", [
+  ["What is counted", "What exactly does our price count: hours, usage, finished units or the client's result?", "ladder"],
+  ["Proof", "Was the starting point measured before we promised a result?", "test"],
+  ["Guarantee", "How much of our fee are we ready to lose if the result is missed?", "test"],
+  ["AI saving", "If AI cuts the work again next year, does our price change or stay?", "sim"],
+  ["Quality", "Do we still get paid for an answer that is fast but wrong?", "ladder"],
+  ["Full cost", "What does one unit cost us, with AI usage and human checks included?", "sim"],
+  ["If it fails", "If the client causes the miss, do we still earn the fee?", "test"]]],
+]
 SAID4 = [  # company, date, number as said, size of the ring, share of what, detail, grade, sources
  ("McKinsey","November 2025","25%",25,"of its fees","McKinsey's UK managing partner told reporters this in London: about 25% of global fees. Some fixed cost parts remain in these fees. McKinsey's head of technology and AI said the model did not start because of AI. It is a private firm, and I found no accounts that show the split.","C",["mck"]),
  ("Cognizant","18 May 2026","10%",10,"of its mix","The CEO said the mix is 50% fixed price and 10% outcome-based. He did not say what the total is. The filing has three contract lines, and none is called outcome.","B",["ctshJPM","ctshQ3"]),
@@ -83,3 +106,66 @@ ASKV = {  # firm: is it AI, in short; one question a client or an investor can a
  "Grid Dynamics":("Little change to explain","Your fixed-fee share is 7.4%. When AI cuts the hours on the rest, does the client's bill fall too?"),
  "Wipro":("Not shown: it was falling before ChatGPT","What took your fixed-price and volume share from 57.9% to 52.4% since 2022?"),
  "Coforge":("Not shown: it bought Cigniti","What is your fixed-price share without Encora?")}
+
+# plain meanings: key, group, word, other names for it, meaning. Used by the dotted words and by the glossary
+GLOSS = [
+ ["unit", "Ways a client can pay", "Billable unit", "", "What the client is charged for: an hour, a person, a project, an item or a result."],
+ ["tm", "Ways a client can pay", "Paid by the hour", "time and materials, T&M", "The client pays for each hour worked. Fewer hours mean a smaller bill."],
+ ["fte", "Ways a client can pay", "Headcount", "full-time equivalent, FTE", "The client pays for the number of people on the work, not for what they finish."],
+ ["fp", "Ways a client can pay", "Fixed price", "fixed fee", "One agreed price for an agreed piece of work. If it takes less time, the price stays the same."],
+ ["tx", "Ways a client can pay", "Transaction-based", "per item, volume-based", "A price for each item handled, such as one claim or one email reply."],
+ ["outcome", "Ways a client can pay", "Outcome-based", "paid for the result", "The fee depends on the client's own result, such as bills collected faster, not on the work done."],
+ ["share", "Ways a client can pay", "Shared saving", "", "The vendor does the work for less, and both sides split the saving."],
+ ["nl", "Ways a client can pay", "Non-linear pricing", "not tied to headcount", "Any price that does not rise with the number of people or hours."],
+ ["reopen", "Contract words", "Reopen the price", "", "Agree a new price, during the contract or when it is renewed."],
+ ["renew", "Contract words", "Renewal clause", "", "The part of a contract that says what happens when it ends and is signed again."],
+ ["cost", "Contract words", "Delivery cost", "", "What the vendor spends to do the work."],
+ ["filed", "Words from the accounts", "Filed", "in the accounts", "Published by the company in its own accounts or results papers. \u201cSaid\u201d means told on a call, at a conference or to reporters."],
+ ["form", "Words from the accounts", "Form 10-K, Form 20-F", "annual report", "The yearly report that a company listed in the US files with the regulator. 20-F is the form for foreign companies."],
+ ["mix", "Words from the accounts", "Revenue mix", "share of revenue, split", "How a firm's revenue divides between types of contract. A 47% share means $47 of every $100."],
+ ["pt", "Words from the accounts", "Points", "percentage points", "The gap between two percentages. From 40% to 45% is 5 points."],
+ ["gm", "Words from the accounts", "Gross margin", "", "What is left from revenue after paying for the work itself. At 30%, $30 of every $100 is left."],
+ ["fy", "Words from the accounts", "Fiscal year", "FY", "A company's own accounting year. For WNS and the Indian firms here it ends in March, so FY26 ended in March 2026."],
+ ["book", "Words from the accounts", "Bookings", "", "Contracts signed. The revenue comes later, as the work is done."],
+ ["client", "Who is who", "Client", "buyer", "The company that pays for the work."],
+ ["vendor", "Who is who", "Vendor", "supplier, service provider", "The IT firm that does the work."],
+ ["out", "Who is who", "Outsourcer", "", "A vendor that runs whole tasks for its clients, such as claims, accounting or customer calls."],
+ ["gcc", "Who is who", "Global centre", "global capability centre, GCC", "An office the client itself owns, often in another country, that does the work without a vendor."],
+]
+
+# in plain words, one set for each major chart: what it means, what it cannot tell you, why it matters
+PLAIN = {
+ "hero": ["In 2025, about $47 of every $100 of Cognizant's revenue came from fixed-price work. In 2022 it was about $43.", "Whether AI caused the rise, or whether clients got a better deal.", "Under a fixed price, faster work cuts the vendor's cost. The client's bill stays the same until a new price is agreed."],
+ "sieve": ["I looked for ordinary reasons first. An old trend, more maintenance work or bought companies can explain three of the five rises.", "Whether AI played some part. It was not shown to be the reason at any of the five.", "If a vendor says AI changed its pricing, ask which number shows it."],
+ "marg": ["If fixed price let vendors keep the AI saving, the firms that moved most should be pulling ahead. Growth and margin do not clearly show that.", "Whether fixed price pays. Ten firms are few, and wages, currency and purchases also move these numbers.", "Do not assume that your vendor keeps the saving, or that you get it. Only your own contract can tell you."],
+ "sim": ["The AI is the same in all three deals. Only the contract changes, and that decides who gains.", "What your own deal is worth. These are example numbers, and the cost of the AI is left out.", "When the next price is agreed can matter as much as the price itself."],
+ "s4": ["Leaders gave these numbers on a call, at a conference or to reporters. I could not find them in any accounts.", "Whether the numbers are right. They may be, but nobody outside can check them.", "If such a number helps to sell you a contract, ask where it is filed."],
+ "ask4": ["For one company in one year, leaders put fixed price at 50% and at 58%. The filing says 49.3%.", "Why the answers differ. They may count different contracts, and Cognizant has not explained it.", "Before you compare two vendors, agree what \u201cfixed price\u201d and \u201coutcome\u201d include."],
+ "claims6": ["These are six public claims about pricing, revenue or margins, each with its date. I check each one against what the company files.", "Whether the three open claims will hold. Their results are not out yet.", "A claim with a number and a date can be checked. Ask your vendor for both."],
+ "outs": ["In the year to March 2025, about $73 of every $100 at WNS was charged by the number of people. Three years earlier it was about $63.", "Which firm is ahead. One share is filed, the other was only said.", "If you pay by headcount, AI can speed up the work and your bill still stays the same until the headcount falls."],
+ "wn3": ["Two documents give three answers to one question: how much revenue is not charged by headcount? The highest and the lowest are almost 5 points apart.", "Which contracts each number counts. Neither company explains the gaps.", "Ask for the table, not the sentence. A table can be checked."],
+ "who": ["Ten firms publish how much of their revenue comes from each type of contract. Five large ones do not give a split that can be compared.", "Why the five do not publish it. They may simply report in another way.", "If your vendor is one of the five, you cannot check its pricing claims from outside. Ask for the split."],
+ "ladder": ["A price can carry the word \u201coutcome\u201d and still charge for a finished task. What is counted matters more than the name.", "Whether other AI products are paid for results. I checked five public price pages, not the whole market.", "Before you compare two prices, check that they count the same thing."],
+ "past": ["At its highest, outcome pricing brought in $1.40 of every $100 of WNS's revenue.", "Whether outcome pricing is small everywhere. This is one firm, before today's AI.", "The idea is not new. WNS planned to grow it, and it shrank. Ask what is different this time."],
+ "unit": ["In the year to March 2022, $16 of every $100 of Mphasis's revenue was paid per item. Four years later it was about $8.", "Whether this work is shrinking everywhere. Only two of the ten file it, and at Cognizant the dollar amount hardly changed.", "Paying per item can look like paying for results. You still pay when the item does not help you."],
+ "buy": ["About two in three executives expect to sign such a contract within a year. Fewer than one in five have changed how they buy.", "Whether they will sign. This is what 304 executives expect, not what they have done.", "A new kind of contract needs a new way of buying. The test below is a place to start."],
+ "test": ["Six questions show whether the vendor loses anything when you do not get your result.", "Whether the deal is a good one. It says nothing about the price.", "If the fee never falls, you carry the risk, whatever the contract is called."],
+}
+
+# three worked examples, with the lines as printed in the filings (data/worked_examples.csv). None means the filing has no such line that year
+TRAIL = [
+ dict(k="Cognizant", lesson="A rise is not proof.", form="Form 10-K is the yearly report that a US company files with the regulator.", docs=["ctshK", "ctsh25"], unit="US$ million", pct=0, cols=["2022", "2025"], pick=1,
+  say="From about $43 to about $47 of every $100.",
+  q="Was it already rising before ChatGPT?", a="Yes. It rose about 1.4 points a year from 2018 to 2022, and about 1.6 a year since then.",
+  end="Fixed price is growing at Cognizant. AI is not proven as the reason.", ask="What changed in your contracts after 2022 that was not already changing before?"),
+ dict(k="WNS", lesson="The number you need can disappear.", form="Form 20-F is the yearly report that a foreign company listed in the US files with the regulator.", docs=["wns12", "wns17", "wns18"], unit="% of revenue", pct=1, cols=["Fiscal 2012", "Fiscal 2017", "Fiscal 2018"], pick=4,
+  say="From $1.40 to 30 cents of every $100. Then the line was gone.",
+  q="Why did the line go?", a="WNS gave the reason itself: \u201cthe decrease in such revenue\u201d. It moved outcome-based revenue into \u201cOthers\u201d.",
+  end="Outcome pricing shrank at this firm. Now nobody outside can see its size.", ask="Which line of your accounts holds your outcome-based revenue, and how big is it?"),
+ dict(k="Grid Dynamics", lesson="The label is not the meter.", form="Form 10-K is the yearly report that a US company files with the regulator.", docs=["gdyn22", "gdyn25"], unit="US$ thousand", pct=0, cols=["2022", "2025"], pick=1,
+  say="About $8, then about $7 of every $100. Little change.",
+  q="Does a fixed fee mean the client pays for a result?", a="Not here. The filing says that, for all contracts, the value to the client corresponds to the labour hours worked. The fee is fixed, but it still pays for work.",
+  end="Almost nothing moved. And a fixed fee is not a payment for a result.", ask="When the work takes fewer hours, what happens to our bill?"),
+]
+SHOWS = ["Five of the ten firms moved toward fixed price. Two moved away.", "Four companies gave an outcome number. I found none of them in the accounts.", "The contract decides who keeps the saving from AI."]
+NOTPROVED = ["That AI caused any of the five rises.", "That the firms that moved earned more from it.", "How big outcome pricing is today. I found no firm that still files it as its own number."]
