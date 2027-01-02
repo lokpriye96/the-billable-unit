@@ -9,6 +9,15 @@ for r in D["rows"]:
     t(0<r["s"]<100 and r["src"] in D["src"],r)
 F=D["firms"]; s=lambda f,p:next(r["s"] for r in D["rows"] if r["f"]==f and r["p"]==p); g={x["f"]:x for x in D["gm"]}
 def split(k,c): v=[x[k] for x in F.values() if x.get(k) is not None]; return sum(x>=c-.005 for x in v),sum(abs(x)<c-.005 for x in v),sum(x<=-c+.005 for x in v)
+# Coforge after March 2026: could Encora alone explain the fall? US$ million, from the two earnings calls. Yes if 0 to 100% of its work is fixed price
+for tot,sh,enc in ((592.2,43.0,100.7),(652.2,40.5,147.5)): need=(sh*tot-46.3*(tot-enc))/enc; t(15<need<30,("Encora large enough to explain the fall",need))
+# years that sit next to each other but come from different documents must be counted the same way: a second filing gives the same figure
+SF={(x["firm"],x["period"]):x for x in csv.DictReader(open(R/"data/second_filing.csv"))}; MX=list(csv.DictReader(open(R/"data/contract_mix.csv")))
+for x in MX:
+    y=SF.get((x["firm"],x["period"]))
+    if y: t(float(y["amount_or_pct"])==float(x["amount"] or x["share_pct"]) and (not y["total"] or abs(float(y["total"])-float(x["total"]))<1),("second filing differs",x["firm"],x["period"]))
+for a,b in zip(MX,MX[1:]):
+    if a["firm"]==b["firm"] and a["firm"] in F and a["source_id"]!=b["source_id"] and b["period"][:2]=="FY" or a["firm"]==b["firm"] and a["firm"] in F and a["source_id"]!=b["source_id"] and len(b["period"])==4: t((a["firm"],a["period"]) in SF or (b["firm"],b["period"]) in SF,("years from different documents, no second filing",a["firm"],a["period"],b["period"]))
 t(split("dLatest",4)==(5,3,2),"latest"); t(split("dFull",4)==(5,3,2),"full"); t(split("dFull",5)==(4,4,2),"sensitivity"); t(split("dSame",4)==(5,4,1) and split("dSame",5)==(2,7,1) and round(F["Wipro"]["dSame"],1)==-3.8 and sorted(f for f in F if 4<=F[f]["dSame"]<5)==["Cognizant","LTM","Mphasis"],"same three years for every firm"); t(round(s("LTM","FY2026")-s("LTM","FY2022"),1)==5.9 and [round(s("LTM",p),1) for p in("FY2022","FY2026")]==[67.0,72.9],"LTM")
 t(round(100*35762/261087,1)==13.7 and round(100*31339/423076,1)==7.4,"LTM purely fixed price"); t(100*291906/(423076-16396)-s("LTM","FY2022")>4,"LTM still moves 4 points with products left out")
 t(round(s("WNS (billed by headcount)","FY2022"),1)==63.4 and round(s("WNS (billed by headcount)","FY2023"),1)==67.7,"WNS filed years")
@@ -91,6 +100,17 @@ with sync_playwright() as p:
         for P in(X,Y): a=fit(P); t(all(abs(P[0][1]+a*(q-P[0][0])-z)<.2 for q,z in P),("dot position",i,k))
     pg.click("#t-said"); pg.wait_for_timeout(200); w=pg.eval_on_selector_all("#pBpo clipPath rect","e=>e.map(x=>+x.getAttribute('width')/2.4)"); t([round(x,1) for x in w]==[round(s("WNS (billed by headcount)","FY2022"),1),73.5,54.0,45.0],("people rows",w)); t("10.1 points more" in pg.inner_text("#pBpo") and round(s("WNS (billed by headcount)","FY2025")-s("WNS (billed by headcount)","FY2022"),1)==10.1,"WNS change")
     t(pg.eval_on_selector_all("#cog button .qb i","e=>e.map(x=>parseFloat(x.style.width))")==[50,10,58,58,49.3],"Cognizant bars"); t(pg.inner_text("#who h2")=="Ten firms let you check. Five don\'t." and [sum(x[1]=="files" for x in D["shown"]),sum(x[1]!="files" for x in D["shown"])]==[10,5],"who lets you check"); five=[x[0] for x in D["shown"] if x[1]!="files"]; line="TCS, HCLTech, Accenture, Capgemini and Tech Mahindra"; t(sorted(five)==sorted(line.replace(" and ",", ").split(", ")) and line in pg.inner_text("#who") and line in rd and h.count(line)==2,"the five firms, same names everywhere"); two={x["f"]:x for x in D["gm"]}; t(all(f"{f} margin {two[f]['d']/3:.1f} a year" in pg.inner_text("#two").replace("+","").replace("\u2212","-") for f in("CI&T","Genpact")) and all(two[f]["b"]=="2022" and two[f]["l"]=="2025" for f in("CI&T","Genpact")),"margins outside the ten, per year"); ltm=291906/(423076-16396)*100-174884/261087*100; t(f"{ltm:.1f}"=="4.8" and h.count("rise is at least 4.8 points")==2 and 3.95<264207/(380081-7793)*100-174884/261087*100<4,"LTM without product sales"); t("Management credits outcome-based deals but files no figure" in pg.inner_text("#sv") and "files no figure for them" in rd,"Mphasis has given a reason")
+    # the contract test: every state a reader can reach give the level worked out here, apart from the page's own code. Every finished test gives one level, never a place in between
+    import itertools
+    st=pg.evaluate("""()=>{const o=[],K=D.checks.map(c=>c[0]),n=D.checks.map(c=>c[2].length);const go=(i,a)=>{if(i===6){for(const k in A)delete A[k];a.forEach((v,j)=>{if(v>=0)A[K[j]]=v});checks();const on=document.querySelector('#lvs .on b');o.push([a,document.querySelector('#dN').textContent,document.querySelector('#dO').textContent,on?+on.textContent:0,document.querySelector('#dialT').textContent,document.querySelectorAll('#checks .mk.y').length,+document.querySelector('#hand').style.opacity,(document.querySelector('#hand').style.transform.match(/[\\d.]+/)||[0])[0]*1]);return}for(let v=-1;v<n[i];v++)go(i+1,[...a,v])};go(0,[]);for(const k in A)delete A[k];checks();return o}""")
+    def lv(x): return 1 if x[0]<3 else 2 if x[1]==1 else 3 if x[2]==1 else 4 if 1 in x[3:] else 5
+    seen=set()
+    for a,big,small,on,head,ticks,op,deg in st:
+        can={lv(x) for x in itertools.product(*[[v] if v>=0 else range(4 if i==0 else 2) for i,v in enumerate(a)])}
+        if len(can)==1: k=can.pop(); seen.add(k); assert big==str(k) and small==f"Level {k} of 5" and on==k and op==1 and abs(deg-(k-.5)*36)<.01,("contract test level",a,k,big,on,deg)
+        else: assert on==0 and op==0 and -1 in a and all(int(c) in can for c in re.findall(r"\d",big)) ,("contract test still open",a,can,big)
+        assert ticks==(a[0]==3)+sum(v==0 for v in a[1:]),("ticks",a,ticks)
+    t(len(st)==5*3**5 and seen=={1,2,3,4,5},("contract test states",len(st)))
     pg.click("#t-ground"); t((pg.locator("#dots i.on").count(),pg.locator("#dots i").count())==(10,17) and "10 of 17" in pg.inner_text("#ground"),"comment count"); pg.click("#cntB"); z3=[int(v) for v in re.findall(r"^(\d+)$",pg.inner_text("dialog[open] dl"),re.M)]; t(z3==[10,1,6] and sum(z3)==17,("how the comments were counted",z3)); pg.keyboard.press("Escape"); t(pg.eval_on_selector_all("#ground a.lk","e=>e.map(a=>a.href.match(/activity:(\\d+)/)[1])")==["7540770381884801024","7543671948434911232"],"links to the two posts"); pg.click("#t-said")
     st=[c["st"] for c in D["claims"]]; t("Six claims, graded. One has held up so far." in pg.inner_text("#said") and st.count("Kept so far")==1 and len(st)==6,"claims headline")
     b.close()
